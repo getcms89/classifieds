@@ -8,6 +8,7 @@ use App\Plugins\Contracts\AiModerationSubject;
 use App\Plugins\Contracts\AiModerationSubmission;
 use App\Plugins\Contracts\PluginManager;
 use Cms89\Classifieds\ClassifiedsPlugin;
+use Cms89\Classifieds\Domain\ListingRepository;
 use Cms89\Classifieds\Domain\ListingStatus;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 

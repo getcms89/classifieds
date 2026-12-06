@@ -15,11 +15,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag('app.editor_block_provider')]
 final class ClassifiedsBlock implements DynamicBlockType, EditorBlockProvider, PluginContribution
 {
-    public const string NAME = 'classifieds.listings';
-
     public function name(): string
     {
-        return self::NAME;
+        return ClassifiedsPlugin::LISTINGS_BLOCK;
     }
 
     public function pluginId(): string
@@ -44,7 +42,7 @@ final class ClassifiedsBlock implements DynamicBlockType, EditorBlockProvider, P
     public function blocks(): array
     {
         return [[
-            'name' => self::NAME, 'plugin' => ClassifiedsPlugin::ID, 'label' => 'Classified listings', 'glyph' => '▤',
+            'name' => ClassifiedsPlugin::LISTINGS_BLOCK, 'plugin' => ClassifiedsPlugin::ID, 'label' => 'Classified listings', 'glyph' => '▤',
             'description' => 'The searchable board of published classifieds with category filters.',
             'keywords' => 'classifieds announcements listing annonces petites vente don',
             'maxInstances' => $this->maxInstances(), 'defaults' => [], 'fields' => [],

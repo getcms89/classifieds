@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\UI;
 
+use Cms89\Classifieds\Application\ListingWorkflow;
 use Cms89\Classifieds\Domain\Category;
+use Cms89\Classifieds\Domain\Listing;
 use Cms89\Classifieds\Domain\ListingContent;
 use Cms89\Classifieds\Domain\Topic;
-use Cms89\Classifieds\Infrastructure\PhotoStorage;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\DataMapperInterface;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -83,7 +84,7 @@ final class ListingType extends AbstractType implements DataMapperInterface
         ])->add('photos', FileType::class, [
             'label' => $label('form.photos'), 'help' => $label('form.photos_help'), 'mapped' => false, 'required' => false, 'multiple' => true,
             'attr' => ['accept' => 'image/jpeg,image/png,image/webp'],
-            'constraints' => [new Assert\Count(max: PhotoStorage::LIMIT), new Assert\All([PhotoStorage::constraint()])],
+            'constraints' => [new Assert\Count(max: Listing::PHOTO_LIMIT), new Assert\All([ListingWorkflow::photoConstraint()])],
         ]);
         if (null !== $options['version']) {
             $builder->add('version', HiddenType::class, [

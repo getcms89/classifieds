@@ -9,10 +9,9 @@ use App\Plugins\Contracts\PluginManager;
 use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\ClassifiedsPlugin;
 use Cms89\Classifieds\Domain\Topic;
+use Cms89\Classifieds\Domain\TopicConflict;
 use Cms89\Classifieds\Domain\TopicField;
-use Cms89\Classifieds\Infrastructure\TopicRepository;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Doctrine\ORM\OptimisticLockException;
+use Cms89\Classifieds\Domain\TopicRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
@@ -92,7 +91,7 @@ final class TopicAdminController extends AbstractController
                     $this->addFlash('success', $this->text('saved', $language));
 
                     return $this->redirectToRoute('admin_classifieds_topics_edit', ['slug' => $topicToSave->getSlug()] + $this->context->parameters(), Response::HTTP_SEE_OTHER);
-                } catch (OptimisticLockException|UniqueConstraintViolationException) {
+                } catch (TopicConflict) {
                     $status = Response::HTTP_CONFLICT;
                     $form->addError(new FormError($this->text('conflict', $language)));
                 } catch (UserFacingError) {
@@ -134,7 +133,7 @@ final class TopicAdminController extends AbstractController
                         $this->addFlash('success', $this->text('field_saved', $language));
 
                         return $this->redirectToRoute('admin_classifieds_topics_edit', ['slug' => $topic->getSlug()] + $this->context->parameters(), Response::HTTP_SEE_OTHER);
-                    } catch (OptimisticLockException) {
+                    } catch (TopicConflict) {
                         $status = Response::HTTP_CONFLICT;
                         $form->addError(new FormError($this->text('conflict', $language)));
                     } catch (UserFacingError) {

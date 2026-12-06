@@ -5,32 +5,23 @@ declare(strict_types=1);
 namespace Cms89\Classifieds\Infrastructure;
 
 use App\Shared\Error\UserFacingError;
+use Cms89\Classifieds\Application\PhotoStorage;
 use Cms89\Classifieds\Domain\PhotoStorageUnavailable;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Exception\IOExceptionInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Validator\Constraints\Image;
 
-final readonly class PhotoStorage
+#[AsAlias(PhotoStorage::class)]
+final readonly class FilesystemPhotoStorage implements PhotoStorage
 {
-    public const int LIMIT = 4;
-
     public function __construct(
         private Filesystem $filesystem,
         private LoggerInterface $logger,
         #[Autowire('%kernel.project_dir%/var/classifieds_photos_%kernel.environment%')] private string $directory,
     ) {
-    }
-
-    public static function constraint(): Image
-    {
-        return new Image(
-            maxSize: '4M',
-            extensions: ['jpg' => ['image/jpeg'], 'jpeg' => ['image/jpeg'], 'png' => ['image/png'], 'webp' => ['image/webp']],
-            maxWidth: 6000, maxHeight: 6000, maxPixels: 12000000,
-        );
     }
 
     public function store(UploadedFile $upload): string

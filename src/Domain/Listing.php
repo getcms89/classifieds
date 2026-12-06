@@ -8,6 +8,8 @@ use App\Shared\Error\UserFacingError;
 
 final class Listing
 {
+    public const int PHOTO_LIMIT = 4;
+
     private string $id;
 
     private ListingStatus $status = ListingStatus::Pending;
@@ -176,7 +178,7 @@ final class Listing
         ?Topic $topic = null,
         ?Category $category = null,
     ): void {
-        if (!$this->isEditable($now) || count($photos) > 4) {
+        if (!$this->isEditable($now) || count($photos) > self::PHOTO_LIMIT) {
             throw new UserFacingError('The listing cannot be edited or has too many photos.');
         }
         $oldContent = (array) $this->content();

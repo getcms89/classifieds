@@ -10,13 +10,13 @@ use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\Application\ListingWorkflow;
 use Cms89\Classifieds\Domain\Category;
 use Cms89\Classifieds\Domain\Listing;
+use Cms89\Classifieds\Domain\ListingConflict;
 use Cms89\Classifieds\Domain\ListingContent;
+use Cms89\Classifieds\Domain\ListingRepository;
 use Cms89\Classifieds\Domain\ListingStatus;
 use Cms89\Classifieds\Domain\PhotoStorageUnavailable;
 use Cms89\Classifieds\Domain\Topic;
-use Cms89\Classifieds\Infrastructure\ListingRepository;
-use Cms89\Classifieds\Infrastructure\TopicRepository;
-use Doctrine\ORM\OptimisticLockException;
+use Cms89\Classifieds\Domain\TopicRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\ClickableInterface;
@@ -149,7 +149,7 @@ final class MemberController extends AbstractController
 
         try {
             $this->workflow->moderate($listing, ListingStatus::Withdrawn, (int) $form->get('version')->getData(), new \DateTimeImmutable(), $board['lifetime']);
-        } catch (UserFacingError|OptimisticLockException) {
+        } catch (UserFacingError|ListingConflict) {
             $form->addError(new FormError($this->text('form.conflict', $board['locale'])));
 
             return $this->editForm($request, $listing->getCategory(), $listing, $form, Response::HTTP_CONFLICT, topic: $listing->getTopic());
@@ -210,7 +210,7 @@ final class MemberController extends AbstractController
                     $this->addFlash('success', $this->text('form.saved', $board['locale']));
 
                     return $this->redirectToRoute('cms89_classifieds_mine', status: Response::HTTP_SEE_OTHER);
-                } catch (OptimisticLockException) {
+                } catch (ListingConflict) {
                     $status = Response::HTTP_CONFLICT;
                     $form->addError(new FormError($this->text('form.conflict', $board['locale'])));
                 } catch (PhotoStorageUnavailable) {

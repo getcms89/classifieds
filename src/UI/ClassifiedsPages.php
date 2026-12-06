@@ -7,7 +7,7 @@ namespace Cms89\Classifieds\UI;
 use App\Content\Contracts\BlockPage;
 use App\Content\Contracts\BlockPages;
 use App\Content\Contracts\PagePresentation;
-use Cms89\Classifieds\Infrastructure\ClassifiedsBlock;
+use Cms89\Classifieds\ClassifiedsPlugin;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final readonly class ClassifiedsPages
@@ -22,7 +22,7 @@ final readonly class ClassifiedsPages
             return null;
         }
 
-        return $this->pages->mount($pageSlug, ClassifiedsBlock::NAME) ?? throw new NotFoundHttpException();
+        return $this->pages->mount($pageSlug, ClassifiedsPlugin::LISTINGS_BLOCK) ?? throw new NotFoundHttpException();
     }
 
     public function present(?BlockPage $mount, string $template, array $parameters): PagePresentation

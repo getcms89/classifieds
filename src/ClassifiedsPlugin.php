@@ -14,6 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 final class ClassifiedsPlugin implements PluginProvider
 {
     public const string ID = 'classifieds';
+    public const string LISTINGS_BLOCK = 'classifieds.listings';
 
     public function definition(): PluginDefinition
     {

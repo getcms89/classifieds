@@ -12,10 +12,9 @@ use App\Shared\Error\UserFacingError;
 use App\Site\Contracts\SiteIdentityProvider;
 use Cms89\Classifieds\Application\ListingWorkflow;
 use Cms89\Classifieds\ClassifiedsPlugin;
+use Cms89\Classifieds\Domain\ListingConflict;
+use Cms89\Classifieds\Domain\ListingRepository;
 use Cms89\Classifieds\Domain\ListingStatus;
-use Cms89\Classifieds\Infrastructure\ClassifiedsBlock;
-use Cms89\Classifieds\Infrastructure\ListingRepository;
-use Doctrine\ORM\OptimisticLockException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Form;
 use Symfony\Component\Form\FormError;
@@ -78,7 +77,7 @@ final class AdminController extends AbstractController
 
         return $this->render('@Cms89Classifieds/admin/index.html.twig', [
             'board' => $plugin->settings, 'plugin' => $plugin, 'plugin_context' => $this->list->parameters(), 'settings' => $form->createView(), 'listings' => $list['items'], 'now' => $now,
-            'placements' => $pages->placements(ClassifiedsBlock::NAME),
+            'placements' => $pages->placements(ClassifiedsPlugin::LISTINGS_BLOCK),
             'status_filters' => $statusFilters, 'query' => $query, 'queue_context' => $query->parameters() + $this->list->parameters(),
             'page' => $query->page, 'selected' => $query->status, 'pending' => $listings->pendingCount($now),
             'previous' => $query->page > 1 ? $this->generateUrl('admin_classifieds', $query->parameters(page: $query->page - 1) + $this->list->parameters()) : null,
@@ -119,7 +118,7 @@ final class AdminController extends AbstractController
                     $this->addFlash('success', $this->translations->trans('admin.decision_saved', domain: 'classifieds', locale: $settings['locale']));
 
                     return $this->redirectToRoute('admin_classifieds', $query->parameters() + $this->list->parameters(), status: Response::HTTP_SEE_OTHER);
-                } catch (UserFacingError|OptimisticLockException) {
+                } catch (UserFacingError|ListingConflict) {
                     $status = Response::HTTP_CONFLICT;
                     $form->addError(new FormError('The listing changed. Reload before reviewing it again.'));
                 }

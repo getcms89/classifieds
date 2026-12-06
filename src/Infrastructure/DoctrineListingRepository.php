@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace Cms89\Classifieds\Infrastructure;
 
 use Cms89\Classifieds\Domain\Listing;
+use Cms89\Classifieds\Domain\ListingConflict;
+use Cms89\Classifieds\Domain\ListingRepository;
 use Cms89\Classifieds\Domain\ListingStatus;
 use Cms89\Classifieds\Domain\SearchText;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\QueryBuilder;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
-final readonly class ListingRepository
+#[AsAlias(ListingRepository::class)]
+final readonly class DoctrineListingRepository implements ListingRepository
 {
-    public const int PAGE_SIZE = 24;
-
     public function __construct(private EntityManagerInterface $em)
     {
     }
@@ -124,6 +128,23 @@ final readonly class ListingRepository
             ->where('l.status = :status AND (l.expiresAt IS NULL OR l.expiresAt > :now)')
             ->setParameter('status', ListingStatus::Pending)->setParameter('now', $now)
             ->getQuery()->getSingleScalarResult();
+    }
+
+    public function save(Listing $listing, ?int $expectedVersion = null): void
+    {
+        try {
+            if (null !== $expectedVersion) {
+                $this->em->lock($listing, LockMode::OPTIMISTIC, $expectedVersion);
+            }
+            $this->em->persist($listing);
+            $this->em->flush();
+        } catch (\Throwable $error) {
+            if ($this->em->isOpen()) {
+                $this->em->clear();
+            }
+
+            throw $error instanceof OptimisticLockException ? new ListingConflict('The listing changed.', previous: $error) : $error;
+        }
     }
 
     private function publishedQuery(

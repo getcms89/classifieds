@@ -6,7 +6,7 @@ namespace Cms89\Classifieds\UI;
 
 use App\Content\Contracts\BlockPresentation;
 use App\Content\Contracts\DynamicBlockRenderer;
-use Cms89\Classifieds\Infrastructure\ClassifiedsBlock;
+use Cms89\Classifieds\ClassifiedsPlugin;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 #[AutoconfigureTag('app.document_block_renderer')]
@@ -18,7 +18,7 @@ final readonly class ClassifiedsBlockRenderer implements DynamicBlockRenderer
 
     public function name(): string
     {
-        return ClassifiedsBlock::NAME;
+        return ClassifiedsPlugin::LISTINGS_BLOCK;
     }
 
     public function present(array $settings, array $context): BlockPresentation
