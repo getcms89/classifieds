@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Migrations;
 
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
@@ -17,6 +18,9 @@ final class Version20261203111500 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        if (!$this->platform instanceof SQLitePlatform) {
+            return; // Other databases get this schema from the baseline migration.
+        }
         $topics = $schema->createTable('plugin_classifieds_topics');
         $topics->addColumn('slug', Types::STRING, ['length' => 80]);
         $topics->addColumn('label', Types::STRING, ['length' => 80]);
@@ -35,6 +39,9 @@ final class Version20261203111500 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
+        if (!$this->platform instanceof SQLitePlatform) {
+            return; // Other databases get this schema from the baseline migration.
+        }
         $listings = $schema->getTable('plugin_classifieds_listings');
         foreach ($listings->getForeignKeys() as $foreignKey) {
             if (['topic_slug'] === $foreignKey->getLocalColumns()) {
