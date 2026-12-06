@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\UI;
 
-use App\Content\Contracts\BlockPages;
 use App\Plugins\Contracts\PluginConflict;
 use App\Plugins\Contracts\PluginListContext;
 use App\Plugins\Contracts\PluginManager;
@@ -43,7 +42,6 @@ final class AdminController extends AbstractController
         Request $request,
         PluginManager $plugins,
         ListingRepository $listings,
-        BlockPages $pages,
         #[MapQueryString] AdminQuery $query = new AdminQuery(),
     ): Response {
         $plugin = $plugins->get(ClassifiedsPlugin::ID);
@@ -77,7 +75,6 @@ final class AdminController extends AbstractController
 
         return $this->render('@Cms89Classifieds/admin/index.html.twig', [
             'board' => $plugin->settings, 'plugin' => $plugin, 'plugin_context' => $this->list->parameters(), 'settings' => $form->createView(), 'listings' => $list['items'], 'now' => $now,
-            'placements' => $pages->placements(ClassifiedsPlugin::LISTINGS_BLOCK),
             'status_filters' => $statusFilters, 'query' => $query, 'queue_context' => $query->parameters() + $this->list->parameters(),
             'page' => $query->page, 'selected' => $query->status, 'pending' => $listings->pendingCount($now),
             'previous' => $query->page > 1 ? $this->generateUrl('admin_classifieds', $query->parameters(page: $query->page - 1) + $this->list->parameters()) : null,

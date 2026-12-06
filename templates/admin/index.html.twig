@@ -1,14 +1,15 @@
 {% extends 'admin/plugin_workspace.html.twig' %}
-{% block title %}{{ 'admin.title'|trans({}, 'classifieds', board.locale) }} · Plugins{% endblock %}
+{% block title %}{{ 'admin.title'|trans({}, 'classifieds', board.locale) }} · CMS89{% endblock %}
 
 {% block body %}
+    {% set setup = block_setup('classifieds.listings') %}
     <article class="plugin-workspace classifieds-admin" lang="{{ board.locale }}">
         <header class="page-heading">
             <div><h1>{{ 'admin.title'|trans({}, 'classifieds', board.locale) }}</h1></div>
             <div class="plugin-actions">
                 <a class="button button-secondary" href="{{ path('admin_classifieds_topics', plugin_context) }}">{{ 'topics.title'|trans({}, 'classifieds', board.locale) }}</a>
             {% if plugin.enabled %}
-                {% set publicBoard = placements|first %}
+                {% set publicBoard = setup.published|first %}
                 <a class="button button-secondary" href="{{ publicBoard ? publicBoard.url : path('cms89_classifieds_index') }}">{{ 'admin.open_board'|trans({}, 'classifieds', board.locale) }}</a>
             {% endif %}
             </div>
@@ -71,10 +72,8 @@
                 {{ form_widget(settings) }}
                 <button class="button" type="submit">{{ 'admin.save_settings'|trans({}, 'classifieds', board.locale) }}</button>
                 {{ form_end(settings) }}
-                <div class="classifieds-admin-feature">
-                    <a href="{{ path('admin_plugin_ai_settings', {pluginId: 'classifieds'}|merge(plugin_context)) }}">{{ 'admin.ai_settings'|trans({}, 'classifieds', board.locale) }}</a>
-                </div>
-                {% include 'admin/_plugin_placements.html.twig' with {placements, language: board.locale} only %}
+                <p class="plugin-settings-link"><a class="button button-secondary" href="{{ path('admin_plugin_ai_settings', {pluginId: 'classifieds'}|merge(plugin_context)) }}">{{ 'admin.ai_settings'|trans({}, 'classifieds', board.locale) }}</a></p>
+                {% include 'admin/_plugin_placements.html.twig' with {setup, language: board.locale} only %}
             </section>
         </div>
     </article>
