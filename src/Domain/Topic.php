@@ -5,33 +5,21 @@ declare(strict_types=1);
 namespace Cms89\Classifieds\Domain;
 
 use App\Shared\Error\UserFacingError;
-use Doctrine\DBAL\Types\Types;
-use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
-#[ORM\Table(name: 'plugin_classifieds_topics')]
 final class Topic
 {
     public const string SLUG = '[a-z0-9]+(?:-[a-z0-9]+)*';
     public const int FIELD_LIMIT = 20;
 
     /** @var array<string, array{label: string, type: string, required: bool, choices: list<string>}> */
-    #[ORM\Column(type: Types::JSON)]
     private array $fields = [];
 
-    #[ORM\Version]
-    #[ORM\Column(type: Types::INTEGER, options: ['default' => 1])]
     private int $version = 1;
 
     public function __construct(
-        #[ORM\Id]
-        #[ORM\Column(length: 80)]
         private string $slug,
-        #[ORM\Column(length: 80)]
         private string $label,
-        #[ORM\Column(length: 320)]
         private string $description = '',
-        #[ORM\Column]
         private bool $active = true,
     ) {
         if (strlen($slug) > 80 || !preg_match('/\A'.self::SLUG.'\z/', $slug)) {

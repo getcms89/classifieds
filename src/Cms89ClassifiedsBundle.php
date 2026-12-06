@@ -19,9 +19,9 @@ final class Cms89ClassifiedsBundle extends AbstractBundle implements PluginBundl
     public function prependExtension(ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
         $container->prependExtensionConfig('doctrine', ['orm' => ['mappings' => ['Cms89Classifieds' => [
-            'type' => 'attribute',
+            'type' => 'xml',
             'is_bundle' => false,
-            'dir' => $this->getPath().'/src/Domain',
+            'dir' => $this->getPath().'/config/doctrine',
             'prefix' => 'Cms89\\Classifieds\\Domain',
         ]]]]);
         $container->prependExtensionConfig('doctrine_migrations', ['migrations_paths' => [

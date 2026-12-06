@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Cms89\Classifieds\Domain\Listing" table="plugin_classifieds_listings">
+        <indexes>
+            <index name="classifieds_status_dates" columns="status,published_at,expires_at"/>
+            <index name="classifieds_owner_date" columns="owner_id,submitted_at"/>
+            <index name="classifieds_topic" columns="topic_slug"/>
+        </indexes>
+        <id name="id" type="string" length="32"/>
+        <field name="status" type="string" length="20" enum-type="Cms89\Classifieds\Domain\ListingStatus"/>
+        <field name="title" type="string" length="120"/>
+        <field name="description" type="text"/>
+        <field name="author" type="string" length="60"/>
+        <field name="searchText" type="text">
+            <options>
+                <option name="default"></option>
+            </options>
+        </field>
+        <field name="details" type="json"/>
+        <field name="topicValues" type="json" nullable="true"/>
+        <field name="photos" type="json"/>
+        <field name="publishedAt" type="datetime_immutable" nullable="true"/>
+        <field name="expiresAt" type="datetime_immutable" nullable="true"/>
+        <field name="version" type="integer" version="true">
+            <options>
+                <option name="default">1</option>
+            </options>
+        </field>
+        <field name="ownerId" type="string" length="32"/>
+        <field name="category" type="string" length="20" enum-type="Cms89\Classifieds\Domain\Category"/>
+        <field name="currency" type="string" length="3"/>
+        <field name="submittedAt" type="datetime_immutable"/>
+        <many-to-one field="topic" target-entity="Cms89\Classifieds\Domain\Topic">
+            <join-column name="topic_slug" referenced-column-name="slug" nullable="true"/>
+        </many-to-one>
+    </entity>
+</doctrine-mapping>

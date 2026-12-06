@@ -5,69 +5,42 @@ declare(strict_types=1);
 namespace Cms89\Classifieds\Domain;
 
 use App\Shared\Error\UserFacingError;
-use Doctrine\DBAL\Types\Types;
-use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
-#[ORM\Table(name: 'plugin_classifieds_listings')]
-#[ORM\Index(name: 'classifieds_status_dates', fields: ['status', 'publishedAt', 'expiresAt'])]
-#[ORM\Index(name: 'classifieds_owner_date', fields: ['ownerId', 'submittedAt'])]
-#[ORM\Index(name: 'classifieds_topic', columns: ['topic_slug'])]
 final class Listing
 {
-    #[ORM\Id]
-    #[ORM\Column(length: 32)]
     private string $id;
 
-    #[ORM\Column(enumType: ListingStatus::class, length: 20)]
     private ListingStatus $status = ListingStatus::Pending;
 
-    #[ORM\Column(length: 120)]
     private string $title;
 
-    #[ORM\Column(type: Types::TEXT)]
     private string $description;
 
-    #[ORM\Column(length: 60)]
     private string $author;
 
-    #[ORM\Column(type: Types::TEXT, options: ['default' => ''])]
     private string $searchText;
 
     /** @var array<string, string|int|null> */
-    #[ORM\Column(type: Types::JSON)]
     private array $details;
 
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(name: 'topic_slug', referencedColumnName: 'slug', nullable: true)]
     private ?Topic $topic = null;
 
     /** @var array<string, string>|null */
-    #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $topicValues = null;
 
     /** @var list<string> */
-    #[ORM\Column(type: Types::JSON)]
     private array $photos = [];
 
-    #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $publishedAt = null;
 
-    #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $expiresAt = null;
 
-    #[ORM\Version]
-    #[ORM\Column(type: Types::INTEGER, options: ['default' => 1])]
     private int $version = 1;
 
     public function __construct(
-        #[ORM\Column(length: 32)]
         private string $ownerId,
-        #[ORM\Column(enumType: Category::class, length: 20)]
         private Category $category,
-        #[ORM\Column(length: 3)]
         private string $currency,
-        #[ORM\Column]
         private \DateTimeImmutable $submittedAt,
         ListingContent $content,
         ?Topic $topic = null,
