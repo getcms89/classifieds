@@ -18,16 +18,27 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final readonly class ListingWorkflow
 {
-    public function __construct(private EntityManagerInterface $em, private PhotoStorage $photos, private ValidatorInterface $validator)
-    {
+    public function __construct(
+        private EntityManagerInterface $em,
+        private PhotoStorage $photos,
+        private ValidatorInterface $validator,
+    ) {
     }
 
     /**
      * @param list<UploadedFile> $uploads
      * @param list<string>       $remove
      */
-    public function save(Listing $listing, ListingContent $content, array $uploads, array $remove, \DateTimeImmutable $now, ?int $version = null, ?Topic $topic = null, ?Category $category = null): void
-    {
+    public function save(
+        Listing $listing,
+        ListingContent $content,
+        array $uploads,
+        array $remove,
+        \DateTimeImmutable $now,
+        ?int $version = null,
+        ?Topic $topic = null,
+        ?Category $category = null,
+    ): void {
         if (null !== $version) {
             $this->em->lock($listing, LockMode::OPTIMISTIC, $version);
         }
@@ -66,8 +77,13 @@ final readonly class ListingWorkflow
         }
     }
 
-    public function moderate(Listing $listing, ListingStatus $decision, int $version, \DateTimeImmutable $now, int $lifetime): void
-    {
+    public function moderate(
+        Listing $listing,
+        ListingStatus $decision,
+        int $version,
+        \DateTimeImmutable $now,
+        int $lifetime,
+    ): void {
         $this->em->lock($listing, LockMode::OPTIMISTIC, $version);
         $listing->moderate($decision, $now, $lifetime);
         $this->em->flush();

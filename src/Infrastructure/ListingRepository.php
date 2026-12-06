@@ -39,8 +39,14 @@ final readonly class ListingRepository
     }
 
     /** @return array{items: list<Listing>, total: int} */
-    public function browse(\DateTimeImmutable $now, string $search = '', int $page = 1, ?\DateTimeImmutable $since = null, bool $oldest = false, ?string $topic = null): array
-    {
+    public function browse(
+        \DateTimeImmutable $now,
+        string $search = '',
+        int $page = 1,
+        ?\DateTimeImmutable $since = null,
+        bool $oldest = false,
+        ?string $topic = null,
+    ): array {
         $query = $this->publishedQuery($now, $search, $since, $topic);
 
         return $this->paginate($query, $page, 'l.publishedAt', $oldest ? 'ASC' : 'DESC');
@@ -70,8 +76,13 @@ final readonly class ListingRepository
     }
 
     /** @return array{items: list<Listing>, total: int} */
-    public function moderation(\DateTimeImmutable $now, ?ListingStatus $status, int $page, string $search = '', bool $expired = false): array
-    {
+    public function moderation(
+        \DateTimeImmutable $now,
+        ?ListingStatus $status,
+        int $page,
+        string $search = '',
+        bool $expired = false,
+    ): array {
         $query = $this->query();
         if ($expired) {
             $query->where('l.status IN (:active) AND l.expiresAt <= :now')
@@ -115,8 +126,12 @@ final readonly class ListingRepository
             ->getQuery()->getSingleScalarResult();
     }
 
-    private function publishedQuery(\DateTimeImmutable $now, string $search, ?\DateTimeImmutable $since, ?string $topic = null): QueryBuilder
-    {
+    private function publishedQuery(
+        \DateTimeImmutable $now,
+        string $search,
+        ?\DateTimeImmutable $since,
+        ?string $topic = null,
+    ): QueryBuilder {
         $query = $this->query()
             ->where('l.status = :status AND l.expiresAt > :now')
             ->setParameter('status', ListingStatus::Published)

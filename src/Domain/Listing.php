@@ -196,8 +196,13 @@ final class Listing
     }
 
     /** @param list<string> $photos */
-    public function revise(ListingContent $content, array $photos, \DateTimeImmutable $now, ?Topic $topic = null, ?Category $category = null): void
-    {
+    public function revise(
+        ListingContent $content,
+        array $photos,
+        \DateTimeImmutable $now,
+        ?Topic $topic = null,
+        ?Category $category = null,
+    ): void {
         if (!$this->isEditable($now) || count($photos) > 4) {
             throw new UserFacingError('The listing cannot be edited or has too many photos.');
         }

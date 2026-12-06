@@ -144,8 +144,13 @@ final class ListingType extends AbstractType implements DataMapperInterface
     }
 
     /** @param array<string, string|null> $previous */
-    private function addTopicFields(FormBuilderInterface $builder, Topic $topic, array $previous, string $label, string $placeholder): void
-    {
+    private function addTopicFields(
+        FormBuilderInterface $builder,
+        Topic $topic,
+        array $previous,
+        string $label,
+        string $placeholder,
+    ): void {
         $builder->add('topicVersion', HiddenType::class, [
             'mapped' => false, 'data' => (string) $topic->getVersion(),
             'constraints' => [new Assert\NotBlank(), new Assert\Regex('/\A[1-9][0-9]{0,8}\z/')],

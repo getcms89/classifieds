@@ -37,8 +37,13 @@ final class PublicController extends AbstractController
 
     #[Route('/classifieds/{id}', name: 'show', requirements: ['id' => '[a-f0-9]{32}'], methods: ['GET'])]
     #[Route('/{pageSlug}/listings/{id}', name: 'page_show', requirements: ['pageSlug' => BlockPage::SLUG, 'id' => '[a-f0-9]{32}'], methods: ['GET'])]
-    public function show(string $id, BoardView $board, ListingRepository $listings, ContactRelay $relay, ?string $pageSlug = null): Response
-    {
+    public function show(
+        string $id,
+        BoardView $board,
+        ListingRepository $listings,
+        ContactRelay $relay,
+        ?string $pageSlug = null,
+    ): Response {
         $settings = $board->settings();
         $listing = $listings->findPublished($id, new \DateTimeImmutable()) ?? throw $this->createNotFoundException();
 
@@ -49,7 +54,14 @@ final class PublicController extends AbstractController
 
     #[Route('/classifieds/{id}/contact', name: 'contact', requirements: ['id' => '[a-f0-9]{32}'], methods: ['GET', 'POST'])]
     #[Route('/{pageSlug}/listings/{id}/contact', name: 'page_contact', requirements: ['pageSlug' => BlockPage::SLUG, 'id' => '[a-f0-9]{32}'], methods: ['GET', 'POST'])]
-    public function contact(string $id, Request $request, BoardView $board, ListingRepository $listings, ContactRelay $relay, CurrentIdentity $identity, TranslatorInterface $translations,
+    public function contact(
+        string $id,
+        Request $request,
+        BoardView $board,
+        ListingRepository $listings,
+        ContactRelay $relay,
+        CurrentIdentity $identity,
+        TranslatorInterface $translations,
         #[Target('cms89_classifieds_contact.limiter')] RateLimiterFactoryInterface $limiter,
         ?string $pageSlug = null,
     ): Response {
@@ -98,8 +110,14 @@ final class PublicController extends AbstractController
     }
 
     #[Route('/classifieds/{id}/photo/{key}', name: 'photo', requirements: ['id' => '[a-f0-9]{32}', 'key' => '[a-f0-9]{32}'], methods: ['GET'])]
-    public function photo(string $id, string $key, BoardView $board, ListingRepository $listings, CurrentIdentity $identity, PhotoStorage $storage): BinaryFileResponse
-    {
+    public function photo(
+        string $id,
+        string $key,
+        BoardView $board,
+        ListingRepository $listings,
+        CurrentIdentity $identity,
+        PhotoStorage $storage,
+    ): BinaryFileResponse {
         $admin = $this->isGranted('ROLE_ADMIN');
         if (!$admin) {
             $board->settings();

@@ -49,8 +49,10 @@ final class MemberController extends AbstractController
 
     #[Route('/classifieds/new', name: 'cms89_classifieds_choose', methods: ['GET'])]
     #[Route('/{pageSlug}/listings/new', name: 'cms89_classifieds_page_choose', requirements: ['pageSlug' => BlockPage::SLUG], methods: ['GET'])]
-    public function choose(#[MapQueryString] SubmissionQuery $query = new SubmissionQuery(), ?string $pageSlug = null): Response
-    {
+    public function choose(
+        #[MapQueryString] SubmissionQuery $query = new SubmissionQuery(),
+        ?string $pageSlug = null,
+    ): Response {
         $board = $this->board->settings();
         $mount = $this->pages->mount($pageSlug);
         $parameters = array_filter(['intent' => $query->intent, 'topic' => $query->topic, 'select' => $query->select ? '1' : null]);
@@ -75,8 +77,12 @@ final class MemberController extends AbstractController
 
     #[Route('/classifieds/new/{category}', name: 'cms89_classifieds_create', methods: ['GET', 'POST'])]
     #[Route('/{pageSlug}/listings/new/{category}', name: 'cms89_classifieds_page_create', requirements: ['pageSlug' => BlockPage::SLUG], methods: ['GET', 'POST'])]
-    public function create(Category $category, Request $request, #[MapQueryString] SubmissionQuery $query = new SubmissionQuery(), ?string $pageSlug = null): Response
-    {
+    public function create(
+        Category $category,
+        Request $request,
+        #[MapQueryString] SubmissionQuery $query = new SubmissionQuery(),
+        ?string $pageSlug = null,
+    ): Response {
         $mount = $this->pages->mount($pageSlug);
         $this->board->settings();
         if (!$this->isGranted('ROLE_USER')) {
@@ -108,8 +114,11 @@ final class MemberController extends AbstractController
 
     #[Route('/account/classifieds/{id}/edit', name: 'cms89_classifieds_edit', requirements: ['id' => '[a-f0-9]{32}'], methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function edit(string $id, Request $request, #[MapQueryString] SubmissionQuery $query = new SubmissionQuery()): Response
-    {
+    public function edit(
+        string $id,
+        Request $request,
+        #[MapQueryString] SubmissionQuery $query = new SubmissionQuery(),
+    ): Response {
         $board = $this->board->settings();
         $listing = $this->ownListing($id);
         $current = $listing->getTopic();
@@ -150,8 +159,15 @@ final class MemberController extends AbstractController
         return $this->redirectToRoute('cms89_classifieds_mine', status: Response::HTTP_SEE_OTHER);
     }
 
-    private function editForm(Request $request, Category $category, ?Listing $listing = null, ?FormInterface $withdraw = null, int $status = Response::HTTP_OK, ?BlockPage $mount = null, ?Topic $topic = null): Response
-    {
+    private function editForm(
+        Request $request,
+        Category $category,
+        ?Listing $listing = null,
+        ?FormInterface $withdraw = null,
+        int $status = Response::HTTP_OK,
+        ?BlockPage $mount = null,
+        ?Topic $topic = null,
+    ): Response {
         $board = $this->board->settings();
         $now = new \DateTimeImmutable();
         if (null !== $listing && !$listing->isEditable($now) && null === $withdraw) {

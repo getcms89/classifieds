@@ -32,13 +32,21 @@ final class AdminController extends AbstractController
 {
     private const array PRIVATE_HEADERS = ['Cache-Control' => 'private, no-store'];
 
-    public function __construct(private readonly PluginListContext $list, private readonly TranslatorInterface $translations, private readonly SiteIdentityProvider $site)
-    {
+    public function __construct(
+        private readonly PluginListContext $list,
+        private readonly TranslatorInterface $translations,
+        private readonly SiteIdentityProvider $site,
+    ) {
     }
 
     #[Route('', name: 'admin_classifieds', alias: 'cms89_classifieds_admin', methods: ['GET', 'POST'])]
-    public function index(Request $request, PluginManager $plugins, ListingRepository $listings, BlockPages $pages, #[MapQueryString] AdminQuery $query = new AdminQuery()): Response
-    {
+    public function index(
+        Request $request,
+        PluginManager $plugins,
+        ListingRepository $listings,
+        BlockPages $pages,
+        #[MapQueryString] AdminQuery $query = new AdminQuery(),
+    ): Response {
         $plugin = $plugins->get(ClassifiedsPlugin::ID);
         $form = $this->createForm(SettingsType::class, $plugin->settings, ['version' => $plugin->version, 'language' => $plugin->settings['locale']])->handleRequest($request);
         $code = Response::HTTP_OK;
@@ -80,8 +88,14 @@ final class AdminController extends AbstractController
     }
 
     #[Route('/{id}', name: 'admin_classifieds_review', alias: 'cms89_classifieds_review', requirements: ['id' => '[a-f0-9]{32}'], methods: ['GET', 'POST'])]
-    public function review(string $id, Request $request, PluginManager $plugins, ListingRepository $listings, ListingWorkflow $workflow, #[MapQueryString] AdminQuery $query = new AdminQuery()): Response
-    {
+    public function review(
+        string $id,
+        Request $request,
+        PluginManager $plugins,
+        ListingRepository $listings,
+        ListingWorkflow $workflow,
+        #[MapQueryString] AdminQuery $query = new AdminQuery(),
+    ): Response {
         $listing = $listings->find($id) ?? throw $this->createNotFoundException();
         $plugin = $plugins->get(ClassifiedsPlugin::ID);
         $settings = $plugin->settings;
