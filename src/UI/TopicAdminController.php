@@ -6,6 +6,7 @@ namespace Cms89\Classifieds\UI;
 
 use App\Plugins\Contracts\PluginListContext;
 use App\Plugins\Contracts\PluginManager;
+use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\ClassifiedsPlugin;
 use Cms89\Classifieds\Domain\Topic;
 use Cms89\Classifieds\Domain\TopicField;
@@ -94,7 +95,7 @@ final class TopicAdminController extends AbstractController
                 } catch (OptimisticLockException|UniqueConstraintViolationException) {
                     $status = Response::HTTP_CONFLICT;
                     $form->addError(new FormError($this->text('conflict', $language)));
-                } catch (\DomainException) {
+                } catch (UserFacingError) {
                     $form->addError(new FormError($this->text('invalid', $language)));
                 }
             }
@@ -136,7 +137,7 @@ final class TopicAdminController extends AbstractController
                     } catch (OptimisticLockException) {
                         $status = Response::HTTP_CONFLICT;
                         $form->addError(new FormError($this->text('conflict', $language)));
-                    } catch (\DomainException) {
+                    } catch (UserFacingError) {
                         $form->addError(new FormError($this->text('invalid_field', $language)));
                     }
                 }

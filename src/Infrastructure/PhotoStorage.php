@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Infrastructure;
 
+use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\Domain\PhotoStorageUnavailable;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -41,7 +42,7 @@ final readonly class PhotoStorage
             default => false,
         };
         if (false === $source) {
-            throw new \DomainException('The image could not be decoded.');
+            throw new UserFacingError('The image could not be decoded.');
         }
 
         $width = imagesx($source);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Domain;
 
+use App\Shared\Error\UserFacingError;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -34,7 +35,7 @@ final class Topic
         private bool $active = true,
     ) {
         if (strlen($slug) > 80 || !preg_match('/\A'.self::SLUG.'\z/', $slug)) {
-            throw new \DomainException('Invalid topic slug.');
+            throw new UserFacingError('Invalid topic slug.');
         }
         $this->revise($label, $description, $active);
     }
@@ -80,7 +81,7 @@ final class Topic
         $label = trim($label);
         $description = trim($description);
         if ('' === $label || mb_strlen($label) > 80 || mb_strlen($description) > 320) {
-            throw new \DomainException('Invalid topic label or description.');
+            throw new UserFacingError('Invalid topic label or description.');
         }
 
         $this->label = $label;
@@ -91,7 +92,7 @@ final class Topic
     public function setField(TopicField $field): void
     {
         if (!isset($this->fields[$field->key]) && count($this->fields) >= self::FIELD_LIMIT) {
-            throw new \DomainException('A topic cannot have more than '.self::FIELD_LIMIT.' additional fields.');
+            throw new UserFacingError('A topic cannot have more than '.self::FIELD_LIMIT.' additional fields.');
         }
 
         $this->fields[$field->key] = $field->definition();
@@ -106,7 +107,7 @@ final class Topic
     public function normalizeValues(array $values, array $previous): array
     {
         if ([] !== array_diff_key($values, $this->fields)) {
-            throw new \DomainException('This topic does not define some of the submitted fields.');
+            throw new UserFacingError('This topic does not define some of the submitted fields.');
         }
 
         $normalized = [];

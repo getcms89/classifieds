@@ -7,6 +7,7 @@ namespace Cms89\Classifieds;
 use App\Plugins\Contracts\AiModerationSettings;
 use App\Plugins\Contracts\PluginDefinition;
 use App\Plugins\Contracts\PluginProvider;
+use App\Shared\Error\UserFacingError;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 #[AutoconfigureTag('cms89.plugin')]
@@ -19,7 +20,7 @@ final class ClassifiedsPlugin implements PluginProvider
         return new PluginDefinition(
             id: self::ID,
             name: 'Classifieds',
-            version: '1.4.1',
+            version: '1.5.0',
             description: 'Moderated listings with photos, expiry and private replies.',
             settingsRoute: 'admin_classifieds',
             stylesheets: ['bundles/cms89classifieds/classifieds.css'],
@@ -30,19 +31,19 @@ final class ClassifiedsPlugin implements PluginProvider
     {
         $defaults = ['title' => 'Classifieds', 'intro' => '', 'lifetime' => 45, 'currency' => 'EUR', 'locale' => 'en'] + AiModerationSettings::DEFAULTS;
         if ([] !== array_diff_key($settings, $defaults)) {
-            throw new \DomainException('Unknown classifieds setting.');
+            throw new UserFacingError('Unknown classifieds setting.');
         }
         $settings += $defaults;
         if (!is_string($settings['title']) || '' === trim($settings['title']) || mb_strlen($settings['title']) > 120
             || !is_string($settings['intro']) || mb_strlen($settings['intro']) > 500) {
-            throw new \DomainException('Enter a board title and an optional introduction.');
+            throw new UserFacingError('Enter a board title and an optional introduction.');
         }
         if (!is_int($settings['lifetime']) || $settings['lifetime'] < 1 || $settings['lifetime'] > 365) {
-            throw new \DomainException('Choose a listing lifetime between 1 and 365 days.');
+            throw new UserFacingError('Choose a listing lifetime between 1 and 365 days.');
         }
         if (!is_string($settings['currency']) || !in_array($settings['currency'], ['EUR', 'USD', 'GBP', 'CAD', 'CHF'], true)
             || !in_array($settings['locale'], ['en', 'fr'], true)) {
-            throw new \DomainException('Choose a supported currency and language.');
+            throw new UserFacingError('Choose a supported currency and language.');
         }
         AiModerationSettings::validate($settings);
         $settings['title'] = trim($settings['title']);

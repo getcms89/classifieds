@@ -6,6 +6,7 @@ namespace Cms89\Classifieds\UI;
 
 use App\Content\Contracts\BlockPage;
 use App\Identity\Contracts\CurrentIdentity;
+use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\Application\ListingWorkflow;
 use Cms89\Classifieds\Domain\Category;
 use Cms89\Classifieds\Domain\Listing;
@@ -139,7 +140,7 @@ final class MemberController extends AbstractController
 
         try {
             $this->workflow->moderate($listing, ListingStatus::Withdrawn, (int) $form->get('version')->getData(), new \DateTimeImmutable(), $board['lifetime']);
-        } catch (\DomainException|OptimisticLockException) {
+        } catch (UserFacingError|OptimisticLockException) {
             $form->addError(new FormError($this->text('form.conflict', $board['locale'])));
 
             return $this->editForm($request, $listing->getCategory(), $listing, $form, Response::HTTP_CONFLICT, topic: $listing->getTopic());
@@ -199,7 +200,7 @@ final class MemberController extends AbstractController
                 } catch (PhotoStorageUnavailable) {
                     $status = Response::HTTP_SERVICE_UNAVAILABLE;
                     $form->addError(new FormError($this->text('form.photo_failed', $board['locale'])));
-                } catch (\DomainException $error) {
+                } catch (UserFacingError $error) {
                     $form->addError(new FormError($error->getMessage()));
                 }
             }

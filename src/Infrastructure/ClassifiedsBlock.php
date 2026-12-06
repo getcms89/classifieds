@@ -7,6 +7,7 @@ namespace Cms89\Classifieds\Infrastructure;
 use App\Content\Contracts\DynamicBlockType;
 use App\Content\Contracts\EditorBlockProvider;
 use App\Plugins\Contracts\PluginContribution;
+use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\ClassifiedsPlugin;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
@@ -34,7 +35,7 @@ final class ClassifiedsBlock implements DynamicBlockType, EditorBlockProvider, P
     public function normalize(array $settings): array
     {
         if ([] !== $settings) {
-            throw new \DomainException('The listings block uses shared settings.');
+            throw new UserFacingError('The listings block uses shared settings.');
         }
 
         return [];

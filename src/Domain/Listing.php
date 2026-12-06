@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Domain;
 
+use App\Shared\Error\UserFacingError;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -198,7 +199,7 @@ final class Listing
     public function revise(ListingContent $content, array $photos, \DateTimeImmutable $now, ?Topic $topic = null, ?Category $category = null): void
     {
         if (!$this->isEditable($now) || count($photos) > 4) {
-            throw new \DomainException('The listing cannot be edited or has too many photos.');
+            throw new UserFacingError('The listing cannot be edited or has too many photos.');
         }
         $oldContent = (array) $this->content();
         $oldPhotos = $this->photos;
@@ -216,7 +217,7 @@ final class Listing
         if (!$this->isEditable($now)
             || (ListingStatus::Pending !== $this->status && ListingStatus::Withdrawn !== $decision)
             || ListingStatus::Pending === $decision) {
-            throw new \DomainException('The listing is no longer available for that action.');
+            throw new UserFacingError('The listing is no longer available for that action.');
         }
         if (ListingStatus::Published === $decision) {
             $this->publishedAt ??= $now;
@@ -229,12 +230,12 @@ final class Listing
     {
         $sameTopic = $this->topic?->getSlug() === $topic?->getSlug();
         if ((null !== $topic && !$sameTopic && !$topic->isActive()) || (null === $topic && [] !== $content->topicValues)) {
-            throw new \DomainException('The listing topic is unavailable.');
+            throw new UserFacingError('The listing topic is unavailable.');
         }
 
         $values = $topic?->normalizeValues($content->topicValues, $sameTopic ? $this->topicValues ?? [] : []) ?? [];
         if (Category::Rental === $category && null !== $content->rentalPeriod && !in_array($content->rentalPeriod, ListingContent::RENTAL_PERIODS, true)) {
-            throw new \DomainException('Choose a valid rental period.');
+            throw new UserFacingError('Choose a valid rental period.');
         }
         $details = match ($category) {
             Category::General => [],

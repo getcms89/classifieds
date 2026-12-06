@@ -8,6 +8,7 @@ use App\Content\Contracts\BlockPages;
 use App\Plugins\Contracts\PluginConflict;
 use App\Plugins\Contracts\PluginListContext;
 use App\Plugins\Contracts\PluginManager;
+use App\Shared\Error\UserFacingError;
 use App\Site\Contracts\SiteIdentityProvider;
 use Cms89\Classifieds\Application\ListingWorkflow;
 use Cms89\Classifieds\ClassifiedsPlugin;
@@ -52,7 +53,7 @@ final class AdminController extends AbstractController
                 } catch (PluginConflict $error) {
                     $code = Response::HTTP_CONFLICT;
                     $form->addError(new FormError($error->getMessage()));
-                } catch (\DomainException $error) {
+                } catch (UserFacingError $error) {
                     $form->addError(new FormError($error->getMessage()));
                 }
             }
@@ -104,7 +105,7 @@ final class AdminController extends AbstractController
                     $this->addFlash('success', $this->translations->trans('admin.decision_saved', domain: 'classifieds', locale: $settings['locale']));
 
                     return $this->redirectToRoute('admin_classifieds', $query->parameters() + $this->list->parameters(), status: Response::HTTP_SEE_OTHER);
-                } catch (\DomainException|OptimisticLockException) {
+                } catch (UserFacingError|OptimisticLockException) {
                     $status = Response::HTTP_CONFLICT;
                     $form->addError(new FormError('The listing changed. Reload before reviewing it again.'));
                 }

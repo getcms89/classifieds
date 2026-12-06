@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Domain;
 
+use App\Shared\Error\UserFacingError;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class ListingContent
@@ -50,7 +51,7 @@ final readonly class ListingContent
             return null;
         }
         if (!preg_match(self::AMOUNT, $amount)) {
-            throw new \DomainException('Enter an amount with at most two decimal places.');
+            throw new UserFacingError('Enter an amount with at most two decimal places.');
         }
         [$units, $fraction] = array_pad(explode('.', str_replace(',', '.', $amount), 2), 2, '');
 

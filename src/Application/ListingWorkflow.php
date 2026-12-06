@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Application;
 
+use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\Domain\Category;
 use Cms89\Classifieds\Domain\Listing;
 use Cms89\Classifieds\Domain\ListingContent;
@@ -32,18 +33,18 @@ final readonly class ListingWorkflow
         }
         $old = $listing->getPhotos();
         if ([] !== array_diff($remove, $old)) {
-            throw new \DomainException('A photo was already removed.');
+            throw new UserFacingError('A photo was already removed.');
         }
         $remaining = array_values(array_diff($old, $remove));
         if (count($remaining) + count($uploads) > PhotoStorage::LIMIT) {
-            throw new \DomainException('Choose at most four photos for a listing.');
+            throw new UserFacingError('Choose at most four photos for a listing.');
         }
         $added = [];
         try {
             foreach ($uploads as $file) {
                 $errors = $this->validator->validate($file, PhotoStorage::constraint());
                 if (count($errors) > 0) {
-                    throw new \DomainException((string) $errors[0]->getMessage());
+                    throw new UserFacingError((string) $errors[0]->getMessage());
                 }
                 $added[] = $this->photos->store($file);
             }
