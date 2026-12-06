@@ -35,17 +35,17 @@ for (const board of document.querySelectorAll('[data-classifieds-board]')) {
         clearTimeout(timer);
         pending?.abort();
         pending = new AbortController();
-        const {signal} = pending;
+        const { signal } = pending;
         results.setAttribute('aria-busy', 'true');
         try {
-            const response = await fetch(url, {signal});
+            const response = await fetch(url, { signal });
             if (!response.ok || response.redirected) throw new Error('Listings unavailable');
             const html = new DOMParser().parseFromString(await response.text(), 'text/html');
             const replacement = html.querySelector('[data-classifieds-content]');
             const newTitle = html.querySelector('[data-classifieds-results-title]');
             const newStatus = html.querySelector('[data-classifieds-status]');
             if (!replacement || !newTitle || !newStatus) throw new Error('Listings unavailable');
-            if (historyMethod && String(url) !== location.href) history[historyMethod]({classifieds: true}, '', url);
+            if (historyMethod && String(url) !== location.href) history[historyMethod]({ classifieds: true }, '', url);
             title.textContent = newTitle.textContent;
             status.textContent = newStatus.textContent;
             content.replaceChildren(...replacement.childNodes);
@@ -66,7 +66,7 @@ for (const board of document.querySelectorAll('[data-classifieds-board]')) {
     }
 
     form.classList.add('classifieds-enhanced');
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', (event) => {
         event.preventDefault();
         refresh(filterUrl(), 'pushState');
     });
@@ -75,12 +75,23 @@ for (const board of document.querySelectorAll('[data-classifieds-board]')) {
         pending?.abort();
         timer = setTimeout(() => refresh(filterUrl(), 'replaceState'), 220);
     });
-    form.addEventListener('change', event => {
-        if (['classifiedsSubject', 'classifiedsPeriod', 'classifiedsSort'].includes(event.target.name)) refresh(filterUrl(), 'pushState');
+    form.addEventListener('change', (event) => {
+        if (['classifiedsSubject', 'classifiedsPeriod', 'classifiedsSort'].includes(event.target.name))
+            refresh(filterUrl(), 'pushState');
     });
-    results.addEventListener('click', event => {
+    results.addEventListener('click', (event) => {
         const link = event.target.closest('a[data-classifieds-refine]');
-        if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) return;
+        if (
+            !link ||
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            link.target
+        )
+            return;
         event.preventDefault();
         const url = new URL(link.href);
         syncFields(url);
