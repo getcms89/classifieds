@@ -1,0 +1,27 @@
+{% extends 'public_base.html.twig' %}
+
+{% set breadcrumb_label = heading %}
+{% if breadcrumb_parents is not defined and app.request.attributes.get('_route') not in ['cms89_classifieds_index', 'cms89_classifieds_mine', 'cms89_classifieds_edit'] %}
+    {% set breadcrumb_parents = [{label: 'Classifieds'|trans({}, 'site_navigation', board.locale), url: path('cms89_classifieds_index')}] %}
+{% endif %}
+{% block title %}{{ heading }} · {{ site_identity().name }}{% endblock %}
+
+{% block body %}
+    {% set board_screen = app.request.attributes.get('_route') == 'cms89_classifieds_index' %}
+    {% set content %}
+        <div class="classifieds-page{{ board_screen ? '' : ' classifieds-panel' }}" lang="{{ board.locale }}">
+            {% block classifieds %}{% endblock %}
+        </div>
+    {% endset %}
+    {% set head %}
+        <header class="article-header classifieds-heading">
+            <h1>{{ heading }}</h1>
+            {% if intro|default('') %}<p>{{ intro }}</p>{% endif %}
+        </header>
+    {% endset %}
+    {% set fallback %}<article class="reading classifieds-view">{{ head }}{{ content }}</article>{% endset %}
+    {{ theme_render('page', {
+        page: {title: heading, slug: board_screen ? '' : 'classifieds-action', showTitle: true, showDate: false, isHomepage: false, publishedAt: '', publishedDate: ''},
+        urls: {home: path('app_home')}
+    }, {backLink: '', header: head, content: content}, fallback) }}
+{% endblock %}

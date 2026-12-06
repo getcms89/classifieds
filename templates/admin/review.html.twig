@@ -1,0 +1,52 @@
+{% extends 'admin/plugin_workspace.html.twig' %}
+{% block title %}{{ listing.title }} · {{ 'admin.title'|trans({}, 'classifieds', board.locale) }}{% endblock %}
+
+{% block body %}
+    <article class="plugin-workspace classifieds-admin" lang="{{ board.locale }}">
+        {% set status = listing.expired(now) and (listing.status.value in ['pending','published']) ? 'expired' : listing.status.value %}
+        <header class="page-heading">
+            <div><h1>{{ listing.title }}</h1><p class="muted">{{ listing.topic ? listing.topic.label ~ ' · ' : '' }}{{ ('category.' ~ listing.category.value)|trans({}, 'classifieds', board.locale) }} · {{ listing.author }}</p></div>
+            <a class="button button-secondary" href="{{ path('admin_classifieds', queue_context) }}">{{ 'admin.back_queue'|trans({}, 'classifieds', board.locale) }}</a>
+        </header>
+        <div class="plugin-workspace-grid">
+            <section class="panel" aria-labelledby="classifieds-review-content">
+                <h2 id="classifieds-review-content">{{ 'admin.listing'|trans({}, 'classifieds', board.locale) }}</h2>
+                <p class="classifieds-body">{{ listing.description }}</p>
+                {% include '@Cms89Classifieds/details.html.twig' %}
+                {% include '@Cms89Classifieds/photos.html.twig' %}
+            </section>
+            <section class="panel" aria-labelledby="classifieds-review-decision">
+                <header class="plugin-panel-heading">
+                    <h2 id="classifieds-review-decision">{{ 'admin.decision'|trans({}, 'classifieds', board.locale) }}</h2>
+                    <span class="status-badge classifieds-status-{{ status }}">{{ ('status.' ~ status)|trans({}, 'classifieds', board.locale) }}</span>
+                </header>
+                <dl class="classifieds-review-timeline">
+                    <dt>{{ 'admin.submitted'|trans({}, 'classifieds', board.locale) }}</dt>
+                    <dd><time datetime="{{ listing.submittedAt|date('c') }}">{{ listing.submittedAt|date(board.locale == 'fr' ? 'd/m/Y H:i' : 'M j, Y H:i', timezone) }}</time></dd>
+                    {% if listing.publishedAt %}
+                        <dt>{{ 'admin.first_published'|trans({}, 'classifieds', board.locale) }}</dt>
+                        <dd><time datetime="{{ listing.publishedAt|date('c') }}">{{ listing.publishedAt|date(board.locale == 'fr' ? 'd/m/Y H:i' : 'M j, Y H:i', timezone) }}</time></dd>
+                    {% endif %}
+                    {% if listing.expiresAt %}
+                        <dt>{{ 'admin.expires'|trans({}, 'classifieds', board.locale) }}</dt>
+                        <dd><time datetime="{{ listing.expiresAt|date('c') }}">{{ listing.expiresAt|date(board.locale == 'fr' ? 'd/m/Y H:i' : 'M j, Y H:i', timezone) }}</time></dd>
+                    {% endif %}
+                </dl>
+                {% if actions %}
+                    {{ form_start(decision) }}
+                    {{ form_errors(decision) }}
+                    <div class="classifieds-decision-actions">
+                        {% for action in actions %}{{ form_widget(decision[action]) }}{% endfor %}
+                    </div>
+                    {{ form_end(decision) }}
+                {% endif %}
+                {% if plugin.enabled and status == 'pending' %}
+                    <div class="classifieds-admin-feature">
+                        <a class="button button-secondary" href="{{ path('admin_plugin_ai_review', {pluginId: 'classifieds', id: listing.id}|merge(queue_context)) }}">{{ 'admin.ai_review'|trans({}, 'classifieds', board.locale) }}</a>
+                        <p class="muted">{{ 'admin.ai_review_help'|trans({}, 'classifieds', board.locale) }}</p>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </article>
+{% endblock %}

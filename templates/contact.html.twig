@@ -1,0 +1,17 @@
+{% extends '@Cms89Classifieds/_shell.html.twig' %}
+{% set heading = 'contact.title'|trans({}, 'classifieds', board.locale) %}
+
+{% set listing_url = pageSlug|default(null) ? path('cms89_classifieds_page_show', {pageSlug, id: listing.id}) : path('cms89_classifieds_show', {id: listing.id}) %}
+{% set breadcrumb_parents = [
+    {label: boardLabel|default('Classifieds'|trans({}, 'site_navigation', board.locale)), url: boardUrl|default(path('cms89_classifieds_index'))},
+    {label: listing.title, url: listing_url},
+] %}
+
+{% block classifieds %}
+    <p><a class="text-link" href="{{ listing_url }}">{{ listing.title }}</a></p>
+    <p>{{ 'contact.help'|trans({}, 'classifieds', board.locale) }}</p>
+    {{ form_start(contact) }}
+    {{ form_widget(contact) }}
+    <button class="button" type="submit">{{ 'contact.send'|trans({}, 'classifieds', board.locale) }}</button>
+    {{ form_end(contact) }}
+{% endblock %}

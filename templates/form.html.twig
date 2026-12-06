@@ -1,0 +1,29 @@
+{% extends '@Cms89Classifieds/_shell.html.twig' %}
+{% set heading = (listing ? 'form.edit' : 'board.submit')|trans({}, 'classifieds', board.locale) %}
+
+{% block classifieds %}
+    <nav class="classifieds-tools">
+        {% if listing %}<a class="text-link" href="{{ path('cms89_classifieds_mine') }}">{{ 'board.mine'|trans({}, 'classifieds', board.locale) }}</a>{% endif %}
+        {% if topic_selection %}<a class="text-link" href="{{ topic_selection }}">{{ 'form.change_topic'|trans({}, 'classifieds', board.locale) }}</a>{% endif %}
+    </nav>
+    <p class="classifieds-category">
+        {% if topic %}{{ topic.label }}{% elseif category.value == 'general' %}{{ 'category.general'|trans({}, 'classifieds', board.locale) }}{% endif %}
+        {% if category.value != 'general' %}{{ topic ? ' · ' : '' }}{{ ('category.' ~ category.value)|trans({}, 'classifieds', board.locale) }}{% endif %}
+    </p>
+    {% if topic and topic.description %}<p>{{ topic.description }}</p>{% endif %}
+    {% if topic_changed %}
+        <p role="status">{{ 'form.topic_change_help'|trans({}, 'classifieds', board.locale) }}</p>
+    {% elseif type_changed %}
+        <p role="status">{{ 'form.type_change_help'|trans({}, 'classifieds', board.locale) }}</p>
+    {% endif %}
+    {% if listing %}{% include '@Cms89Classifieds/photos.html.twig' %}{% endif %}
+    {{ form_start(listing_form) }}
+    {{ form_widget(listing_form) }}
+    <button class="button" type="submit">{{ 'form.save'|trans({}, 'classifieds', board.locale) }}</button>
+    {{ form_end(listing_form) }}
+    {% if withdraw_form %}
+        <div class="classifieds-tools">
+            {{ form(withdraw_form) }}
+        </div>
+    {% endif %}
+{% endblock %}

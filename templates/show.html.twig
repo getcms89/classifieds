@@ -1,0 +1,94 @@
+{% extends 'public_base.html.twig' %}
+{% import '_icons.html.twig' as icons %}
+{% import '_seo.html.twig' as seo %}
+{% import '@Cms89Classifieds/details.html.twig' as details %}
+{% set breadcrumb_label = listing.title %}
+{% set catalogue_url = boardUrl|default(path('cms89_classifieds_index')) %}
+{% set breadcrumb_parents = breadcrumb_parents|default([{label: 'Classifieds'|trans({}, 'site_navigation', board.locale), url: catalogue_url}]) %}
+{% set show_route = pageSlug|default(null) ? 'cms89_classifieds_page_show' : 'cms89_classifieds_show' %}
+{% set listing_params = pageSlug|default(null) ? {pageSlug, id: listing.id} : {id: listing.id} %}
+
+{% block title %}{{ listing.title }} · {{ site_identity().name }}{% endblock %}
+{% block page_meta %}
+    {{ seo.meta({noIndex: boardNoIndex|default(false)}, listing.title, listing.description|slice(0, 180), url(show_route, listing_params)) }}
+{% endblock %}
+
+{% block body %}
+    {% set offer = listing.category.value %}
+    {% set amount_key = listing.details.price is defined and listing.details.price is not null ? 'price' : (listing.details.maxBudget is defined and listing.details.maxBudget is not null ? 'maxBudget' : null) %}
+    {% set summary_label = amount_key == 'price' and offer == 'rental' ? 'details.rental_price' : 'details.' ~ amount_key %}
+    {% set summary %}{% if amount_key %}{{ details.amount(listing.details[amount_key], listing.currency, board.locale, amount_key == 'price' ? listing.details.rentalPeriod|default : null) }}{% elseif offer == 'donation' %}{{ 'details.free'|trans({}, 'classifieds', board.locale) }}{% endif %}{% endset %}
+    {% set hero %}
+        <header class="classifieds-record-hero">
+            <div class="classifieds-record-lead">
+                {% if listing.topic or offer != 'general' %}
+                    <div class="classifieds-record-tags">
+                        {% if listing.topic %}
+                            {% if listing.topic.active %}
+                                <a class="classifieds-record-topic" href="{{ catalogue_url ~ '?' ~ ({classifiedsSubject: listing.topic.slug}|url_encode) }}">{{ listing.topic.label }}{{ icons.icon('arrow', 15) }}</a>
+                            {% else %}
+                                <span class="classifieds-record-topic">{{ listing.topic.label }}</span>
+                            {% endif %}
+                        {% endif %}
+                        {% if offer != 'general' %}<span class="classifieds-record-kind">{{ ('category.' ~ offer)|trans({}, 'classifieds', board.locale) }}</span>{% endif %}
+                    </div>
+                {% endif %}
+                <h1 id="classifieds-record-title">{{ listing.title }}</h1>
+                <ul class="classifieds-record-byline" role="list">
+                    <li>{{ icons.icon('user', 17) }}<span>{{ listing.author }}</span></li>
+                    {% if listing.publishedAt %}
+                        <li>{{ icons.icon('calendar', 17) }}<time datetime="{{ listing.publishedAt|date('c') }}">{{ listing.publishedAt|date(board.locale == 'fr' ? 'd/m/Y' : 'M j, Y', site_identity().timezone) }}</time></li>
+                    {% endif %}
+                </ul>
+            </div>
+            {% if summary|trim or can_contact %}
+                <div class="classifieds-record-actions">
+                    {% if summary|trim %}
+                        <div class="classifieds-record-amount">
+                            {% if amount_key %}<span>{{ summary_label|trans({}, 'classifieds', board.locale) }}</span>{% endif %}
+                            <strong>{{ summary }}</strong>
+                        </div>
+                    {% endif %}
+                    {% if can_contact %}
+                        <a class="button" href="{{ path(pageSlug|default(null) ? 'cms89_classifieds_page_contact' : 'cms89_classifieds_contact', listing_params) }}">{{ 'contact.title'|trans({}, 'classifieds', board.locale) }}{{ icons.icon('arrow', 17) }}</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </header>
+    {% endset %}
+    {% set gallery %}
+        {% if listing.photos %}
+            <section class="classifieds-record-panel classifieds-record-gallery" aria-labelledby="classifieds-record-photos">
+                <h2 id="classifieds-record-photos">{{ 'record.photos'|trans({}, 'classifieds', board.locale) }}</h2>
+                {% include '@Cms89Classifieds/photos.html.twig' %}
+            </section>
+        {% endif %}
+    {% endset %}
+    {% set description %}
+        <section class="classifieds-record-panel" aria-labelledby="classifieds-record-description">
+            <h2 id="classifieds-record-description">{{ 'record.description'|trans({}, 'classifieds', board.locale) }}</h2>
+            <p class="classifieds-body">{{ listing.description }}</p>
+        </section>
+    {% endset %}
+    {% set listing_facts %}{% include '@Cms89Classifieds/details.html.twig' with {omit_detail: amount_key} %}{% endset %}
+    {% set practical %}
+        {% if listing_facts|trim %}
+            <section class="classifieds-record-panel classifieds-record-practical" aria-labelledby="classifieds-record-details">
+                <h2 id="classifieds-record-details">{{ 'record.details'|trans({}, 'classifieds', board.locale) }}</h2>
+                {{ listing_facts }}
+            </section>
+        {% endif %}
+    {% endset %}
+    {% set content %}
+        <article class="classifieds-record" lang="{{ board.locale }}" aria-labelledby="classifieds-record-title">
+            {{ hero }}
+            <div class="classifieds-record-grid{{ practical|trim ? ' classifieds-record-grid--with-details' : '' }}">
+                <div class="classifieds-record-main">{{ gallery }}{{ description }}</div>
+                {{ practical }}
+            </div>
+        </article>
+    {% endset %}
+    {{ theme_render('record', {
+        record: {kind: 'classifieds-listing', title: listing.title, language: board.locale, hasPhotos: listing.photos is not empty},
+    }, {content: content, heading: hero, gallery: gallery, description: description, practical: practical}, content) }}
+{% endblock %}

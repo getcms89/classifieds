@@ -1,0 +1,11 @@
+{% if listing.photos %}
+    <ul class="classifieds-photos">
+        {% for key in listing.photos %}
+            <li>
+                <a href="{{ path('cms89_classifieds_photo', {id: listing.id, key: key}) }}">
+                    <img src="{{ path('cms89_classifieds_photo', {id: listing.id, key: key}) }}" alt="{{ 'form.photo'|trans({}, 'classifieds', board.locale) }} {{ loop.index }}" loading="lazy" decoding="async">
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

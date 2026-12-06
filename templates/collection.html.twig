@@ -1,0 +1,106 @@
+<section class="classifieds-board" lang="{{ board.locale }}" data-classifieds-board>
+    {% if not preview %}
+        {% set target = pageSlug|default(null) ? path('cms89_classifieds_page_choose', {pageSlug}) : path('cms89_classifieds_choose') %}
+        {% set deposit = is_granted('ROLE_USER') ? target : path('app_login', {_target_path: target}) %}
+        <div class="classifieds-tools classifieds-board-actions">
+            <a class="button" href="{{ deposit }}">{{ 'board.submit'|trans({}, 'classifieds', board.locale) }}</a>
+            {% if is_granted('ROLE_USER') %}
+                <a class="button button-secondary" href="{{ path('cms89_classifieds_mine') }}">{{ 'board.mine'|trans({}, 'classifieds', board.locale) }}</a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="classifieds-layout{{ preview ? ' classifieds-layout-preview' : '' }}">
+        {% if not preview %}
+            <form class="classifieds-filters" method="get" action="{{ base }}" data-classifieds-filters aria-label="{{ 'search.filters'|trans({}, 'classifieds', board.locale) }}">
+                <label>
+                    {{ 'search.label'|trans({}, 'classifieds', board.locale) }}
+                    <input type="search" name="classifiedsSearch" value="{{ query.classifiedsSearch }}" maxlength="100" placeholder="{{ 'search.placeholder'|trans({}, 'classifieds', board.locale) }}">
+                </label>
+                {% if hasTopics %}
+                    <label data-classifieds-subject-filter{% if not topics %} hidden{% endif %}>
+                        {{ 'search.subject'|trans({}, 'classifieds', board.locale) }}
+                        <select name="classifiedsSubject">
+                            <option value="">{{ 'search.all_subjects'|trans({}, 'classifieds', board.locale) }}</option>
+                            {% for topic in topics %}
+                                <option value="{{ topic.slug }}"{% if query.classifiedsSubject == topic.slug %} selected{% endif %}>{{ topic.label }} ({{ topicCounts[topic.slug]|default(0) }})</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                {% endif %}
+                <div class="classifieds-selects">
+                    <label>
+                        {{ 'search.period'|trans({}, 'classifieds', board.locale) }}
+                        <select name="classifiedsPeriod">
+                            {% for period in ['', 'today', 'week', 'month'] %}
+                                <option value="{{ period }}"{% if query.classifiedsPeriod == period %} selected{% endif %}>{{ ('period.' ~ (period ?: 'all'))|trans({}, 'classifieds', board.locale) }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        {{ 'search.order'|trans({}, 'classifieds', board.locale) }}
+                        <select name="classifiedsSort">
+                            <option value=""{% if query.classifiedsSort != 'oldest' %} selected{% endif %}>{{ 'sort.newest'|trans({}, 'classifieds', board.locale) }}</option>
+                            <option value="oldest"{% if query.classifiedsSort == 'oldest' %} selected{% endif %}>{{ 'sort.oldest'|trans({}, 'classifieds', board.locale) }}</option>
+                        </select>
+                    </label>
+                </div>
+                <button type="submit" class="button button-secondary">{{ 'search.apply'|trans({}, 'classifieds', board.locale) }}</button>
+            </form>
+        {% endif %}
+
+        <div class="classifieds-results" data-classifieds-results>
+            <header class="classifieds-results-heading">
+                <h2 data-classifieds-results-title>{{ (activeFilters ? 'search.results' : 'board.recent')|trans({}, 'classifieds', board.locale) }}</h2>
+                {% if not preview %}
+                    <p class="classifieds-count" role="status" data-classifieds-status>{{ 'search.count'|trans({'%count%': total}, 'classifieds', board.locale) }}</p>
+                {% endif %}
+            </header>
+            <div data-classifieds-content>
+                {% if activeFilters %}
+                    <ul class="classifieds-selected" aria-label="{{ 'search.applied'|trans({}, 'classifieds', board.locale) }}">
+                        {% for filter in activeFilters %}
+                            {% set label = filter.key == 'classifiedsPeriod' ? ('period.' ~ filter.value)|trans({}, 'classifieds', board.locale) : filter.label %}
+                            <li>
+                                <a data-classifieds-refine href="{{ filter.url }}" aria-label="{{ 'search.remove'|trans({'%filter%': label}, 'classifieds', board.locale) }}">
+                                    <span>{{ label }}</span><span aria-hidden="true">×</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if listings %}
+                    <div class="classifieds-feed">
+                        {% for listing in listings %}
+                            {% include '@Cms89Classifieds/card.html.twig' %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="classifieds-empty">
+                        <h3>{{ (activeFilters ? 'search.none' : 'board.empty')|trans({}, 'classifieds', board.locale) }}</h3>
+                        {% if not preview %}
+                            {% if activeFilters %}
+                                <a data-classifieds-refine href="{{ clearFilters }}" class="text-link">{{ 'search.reset'|trans({}, 'classifieds', board.locale) }}</a>
+                            {% else %}
+                                <p>{{ 'board.empty_help'|trans({}, 'classifieds', board.locale) }}</p>
+                                <a href="{{ deposit }}" class="text-link">{{ 'board.first'|trans({}, 'classifieds', board.locale) }}</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if not preview and (previous or next) %}
+                    <nav class="classifieds-pagination" aria-label="{{ 'pagination.label'|trans({}, 'classifieds', board.locale) }}">
+                        {% if previous %}<a data-classifieds-refine class="button button-secondary" rel="prev" href="{{ previous }}">{{ 'pagination.previous'|trans({}, 'classifieds', board.locale) }}</a>{% endif %}
+                        <span>{{ 'pagination.position'|trans({'%page%': query.classifiedsPage, '%pages%': pageCount}, 'classifieds', board.locale) }}</span>
+                        {% if next %}<a data-classifieds-refine class="button button-secondary" rel="next" href="{{ next }}">{{ 'pagination.next'|trans({}, 'classifieds', board.locale) }}</a>{% endif %}
+                    </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% if not preview %}
+    <script type="module" src="{{ app.request.basePath }}/bundles/cms89classifieds/classifieds.js?v=4"></script>
+{% endif %}

@@ -1,0 +1,28 @@
+{% extends '@Cms89Classifieds/_shell.html.twig' %}
+{% set heading = 'board.mine'|trans({}, 'classifieds', board.locale) %}
+
+{% block classifieds %}
+    <div class="classifieds-tools">
+        <a class="button" href="{{ path('cms89_classifieds_choose') }}">{{ 'board.submit'|trans({}, 'classifieds', board.locale) }}</a>
+        <a class="text-link" href="{{ path('cms89_classifieds_index') }}">{{ 'board.return'|trans({}, 'classifieds', board.locale) }}</a>
+    </div>
+    <ul class="classifieds-mine">
+        {% for listing in listings %}
+            <li>
+                <strong>{{ listing.title }}</strong>
+                {% if listing.topic %}<span>{{ listing.topic.label }}</span>{% endif %}
+                <span>{{ ('status.' ~ (listing.expired(now) and (listing.status.value in ['pending','published']) ? 'expired' : listing.status.value))|trans({}, 'classifieds', board.locale) }}</span>
+                {% if listing.published(now) %}<a href="{{ path('cms89_classifieds_show', {id: listing.id}) }}">{{ 'board.view'|trans({}, 'classifieds', board.locale) }}</a>{% endif %}
+                {% if listing.editable(now) %}<a href="{{ path('cms89_classifieds_edit', {id: listing.id}) }}">{{ 'form.edit'|trans({}, 'classifieds', board.locale) }}</a>{% endif %}
+            </li>
+        {% else %}
+            <li>{{ 'board.mine_empty'|trans({}, 'classifieds', board.locale) }}</li>
+        {% endfor %}
+    </ul>
+    {% if page > 1 or has_next %}
+        <nav class="classifieds-pagination" aria-label="{{ 'pagination.label'|trans({}, 'classifieds', board.locale) }}">
+            {% if page > 1 %}<a class="button button-secondary" rel="prev" href="{{ path('cms89_classifieds_mine', {page: page - 1}) }}">{{ 'pagination.previous'|trans({}, 'classifieds', board.locale) }}</a>{% endif %}
+            {% if has_next %}<a class="button button-secondary" rel="next" href="{{ path('cms89_classifieds_mine', {page: page + 1}) }}">{{ 'pagination.next'|trans({}, 'classifieds', board.locale) }}</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

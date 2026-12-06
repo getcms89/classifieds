@@ -1,0 +1,31 @@
+{% macro amount(cents, currency, locale, rentalPeriod = null) %}
+    {{- (cents / 100)|number_format(2, locale == 'fr' ? ',' : '.', locale == 'fr' ? ' ' : ',') }} {{ {EUR:'€',USD:'USD',CAD:'CAD',GBP:'£',CHF:'CHF'}[currency]|default(currency) -}}
+    {%- if rentalPeriod %} {{ ('rental_period.' ~ rentalPeriod)|trans({}, 'classifieds', locale) }}{% endif -%}
+{% endmacro %}
+
+{% if listing is defined %}
+    {% import _self as presentation %}
+    {% set listing_fields = listing.details|filter((value, key) => key != 'rentalPeriod' and key != omit_detail|default('') and value is not null and value is not same as('')) %}
+    {% if listing.topicDetails or listing_fields %}
+        <dl class="classifieds-details">
+            {% for detail in listing.topicDetails %}
+                <dt>{{ detail.label }}</dt>
+                <dd>{{ detail.value|nl2br }}</dd>
+            {% endfor %}
+            {% for key, value in listing_fields %}
+                    <dt>{{ (key == 'price' and listing.category.value == 'rental' ? 'details.rental_price' : 'details.' ~ key)|trans({}, 'classifieds', board.locale) }}</dt>
+                    <dd>
+                        {%- if key == 'price' or key == 'maxBudget' -%}
+                            {{ presentation.amount(value, listing.currency, board.locale, key == 'price' ? listing.details.rentalPeriod|default : null) }}
+                        {%- elseif key == 'itemCondition' -%}
+                            {{ ('condition.' ~ value)|trans({}, 'classifieds', board.locale) }}
+                        {%- elseif key == 'helpDirection' -%}
+                            {{ ('direction.' ~ value)|trans({}, 'classifieds', board.locale) }}
+                        {%- else -%}
+                            {{ value }}
+                        {%- endif -%}
+                    </dd>
+            {% endfor %}
+        </dl>
+    {% endif %}
+{% endif %}

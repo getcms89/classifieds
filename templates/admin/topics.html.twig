@@ -1,0 +1,35 @@
+{% extends 'admin/plugin_workspace.html.twig' %}
+{% block title %}{{ 'topics.title'|trans({}, 'classifieds', board.locale) }} · {{ 'admin.title'|trans({}, 'classifieds', board.locale) }}{% endblock %}
+
+{% block body %}
+    <article class="plugin-workspace classifieds-admin" lang="{{ board.locale }}">
+        <header class="page-heading">
+            <div>
+                <a class="text-link" href="{{ path('admin_classifieds', plugin_context) }}">{{ 'admin.title'|trans({}, 'classifieds', board.locale) }}</a>
+                <h1>{{ 'topics.title'|trans({}, 'classifieds', board.locale) }}</h1>
+            </div>
+            <a class="button" href="{{ path('admin_classifieds_topics_new', plugin_context) }}">{{ 'topics.new'|trans({}, 'classifieds', board.locale) }}</a>
+        </header>
+        <section class="panel" aria-label="{{ 'topics.title'|trans({}, 'classifieds', board.locale) }}">
+            <p>{{ 'topics.intro'|trans({}, 'classifieds', board.locale) }}</p>
+            {% if topics %}
+                <ul class="plugin-records">
+                    {% for topic in topics %}
+                        <li>
+                            <div>
+                                <a class="plugin-record-title" href="{{ path('admin_classifieds_topics_edit', {slug: topic.slug}|merge(plugin_context)) }}">{{ topic.label }}</a>
+                                {% if topic.description %}<div class="plugin-record-meta muted">{{ topic.description }}</div>{% endif %}
+                            </div>
+                            <div class="plugin-record-meta">
+                                <span>{{ 'topics.field_count'|trans({'%count%': topic.fields|length}, 'classifieds', board.locale) }}</span>
+                                {% if not topic.active %}<span class="status-badge">{{ 'topics.archived'|trans({}, 'classifieds', board.locale) }}</span>{% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="plugin-placeholder muted">{{ 'topics.empty'|trans({}, 'classifieds', board.locale) }}</p>
+            {% endif %}
+        </section>
+    </article>
+{% endblock %}

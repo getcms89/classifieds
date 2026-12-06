@@ -1,0 +1,7 @@
+{% extends '@Cms89Classifieds/_shell.html.twig' %}
+{% set heading = board.title %}
+{% set intro = board.intro %}
+
+{% block classifieds %}
+    {% include '@Cms89Classifieds/collection.html.twig' %}
+{% endblock %}

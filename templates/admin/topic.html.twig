@@ -1,0 +1,46 @@
+{% extends 'admin/plugin_workspace.html.twig' %}
+{% set heading = topic ? topic.label : 'topics.new'|trans({}, 'classifieds', board.locale) %}
+{% block title %}{{ heading }} · {{ 'topics.title'|trans({}, 'classifieds', board.locale) }}{% endblock %}
+
+{% block body %}
+    <article class="plugin-workspace classifieds-admin" lang="{{ board.locale }}">
+        <header class="page-heading">
+            <div>
+                <a class="text-link" href="{{ path('admin_classifieds_topics', plugin_context) }}">{{ 'topics.title'|trans({}, 'classifieds', board.locale) }}</a>
+                <h1>{{ heading }}</h1>
+            </div>
+        </header>
+        <div class="plugin-workspace-grid">
+            <section class="panel" aria-labelledby="classifieds-topic-settings">
+                <h2 id="classifieds-topic-settings">{{ 'topics.settings'|trans({}, 'classifieds', board.locale) }}</h2>
+                {{ form_start(form) }}
+                {{ form_widget(form) }}
+                <button class="button" type="submit">{{ 'topics.save'|trans({}, 'classifieds', board.locale) }}</button>
+                {{ form_end(form) }}
+            </section>
+            <section class="panel" aria-labelledby="classifieds-topic-fields">
+                <header class="plugin-panel-heading">
+                    <h2 id="classifieds-topic-fields">{{ 'topics.fields'|trans({}, 'classifieds', board.locale) }}</h2>
+                    {% if topic and topic.fields|length < field_limit %}
+                        <a class="button button-secondary" href="{{ path('admin_classifieds_topics_field_new', {slug: topic.slug}|merge(plugin_context)) }}">{{ 'topics.add_field'|trans({}, 'classifieds', board.locale) }}</a>
+                    {% endif %}
+                </header>
+                {% if topic and topic.fields %}
+                    <ul class="plugin-records">
+                        {% for field in topic.fields %}
+                            <li>
+                                <a class="plugin-record-title" href="{{ path('admin_classifieds_topics_field_edit', {slug: topic.slug, key: field.key}|merge(plugin_context)) }}">{{ field.label }}</a>
+                                <div class="plugin-record-meta">
+                                    <span>{{ ('topics.type.' ~ field.type)|trans({}, 'classifieds', board.locale) }}</span>
+                                    {% if field.required %}<span class="status-badge">{{ 'topics.required'|trans({}, 'classifieds', board.locale) }}</span>{% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="plugin-placeholder muted">{{ (topic ? 'topics.no_fields' : 'topics.create_first')|trans({}, 'classifieds', board.locale) }}</p>
+                {% endif %}
+            </section>
+        </div>
+    </article>
+{% endblock %}

@@ -1,0 +1,26 @@
+{
+    "name": "cms89/classifieds",
+    "description": "A moderated, expiring community classifieds board for CMS89.",
+    "version": "1.4.1",
+    "type": "symfony-bundle",
+    "license": "proprietary",
+    "require": {
+        "cms89/plugin-api": "^1.4",
+        "doctrine/doctrine-bundle": "^3.3",
+        "doctrine/doctrine-migrations-bundle": "^4.0",
+        "doctrine/orm": "^3.7",
+        "php": ">=8.4",
+        "symfony/form": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/mailer": "^8.2",
+        "symfony/rate-limiter": "^8.2",
+        "symfony/security-bundle": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/validator": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cms89\\Classifieds\\": "src/"
+        }
+    }
+}

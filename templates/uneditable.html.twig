@@ -1,0 +1,7 @@
+{% extends '@Cms89Classifieds/_shell.html.twig' %}
+{% set heading = 'form.edit'|trans({}, 'classifieds', board.locale) %}
+
+{% block classifieds %}
+    <p role="status">{{ 'form.conflict'|trans({}, 'classifieds', board.locale) }}</p>
+    <a href="{{ path('cms89_classifieds_mine') }}">{{ 'board.mine'|trans({}, 'classifieds', board.locale) }}</a>
+{% endblock %}

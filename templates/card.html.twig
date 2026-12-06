@@ -1,0 +1,27 @@
+{% import '@Cms89Classifieds/details.html.twig' as presentation %}
+<article class="classifieds-card{{ listing.photos ? ' classifieds-card-has-photo' : '' }}">
+    {% if listing.photos %}
+        <div class="classifieds-card-image">
+            <img src="{{ path('cms89_classifieds_photo', {id: listing.id, key: listing.photos|first}) }}" alt="" loading="lazy" decoding="async">
+        </div>
+    {% endif %}
+    <div class="classifieds-card-copy">
+        <p class="classifieds-category">{{ listing.topic ? listing.topic.label : 'board.uncategorized'|trans({}, 'classifieds', board.locale) }}</p>
+        <h3><a href="{{ pageSlug|default(null) ? path('cms89_classifieds_page_show', {pageSlug, id: listing.id}) : path('cms89_classifieds_show', {id: listing.id}) }}">{{ listing.title }}</a></h3>
+        <p class="classifieds-description">{{ listing.description }}</p>
+        <div class="classifieds-card-meta">
+            {% if listing.category.value != 'general' %}
+                <span class="classifieds-kind">{{ ('category.' ~ listing.category.value)|trans({}, 'classifieds', board.locale) }}</span>
+            {% endif %}
+            <span>{{ listing.author }}</span>
+            {% if listing.publishedAt %}
+                <time datetime="{{ listing.publishedAt|date('c') }}">{{ listing.publishedAt|date(board.locale == 'fr' ? 'd/m/Y' : 'M j, Y', timezone) }}</time>
+            {% endif %}
+            {% if listing.category.value == 'donation' %}
+                <strong>{{ 'details.free'|trans({}, 'classifieds', board.locale) }}</strong>
+            {% elseif listing.details.price is defined and listing.details.price is not null %}
+                <strong>{{ presentation.amount(listing.details.price, listing.currency, board.locale, listing.details.rentalPeriod|default(null)) }}</strong>
+            {% endif %}
+        </div>
+    </div>
+</article>

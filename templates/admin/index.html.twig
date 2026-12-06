@@ -1,0 +1,81 @@
+{% extends 'admin/plugin_workspace.html.twig' %}
+{% block title %}{{ 'admin.title'|trans({}, 'classifieds', board.locale) }} · Plugins{% endblock %}
+
+{% block body %}
+    <article class="plugin-workspace classifieds-admin" lang="{{ board.locale }}">
+        <header class="page-heading">
+            <div><h1>{{ 'admin.title'|trans({}, 'classifieds', board.locale) }}</h1></div>
+            <div class="plugin-actions">
+                <a class="button button-secondary" href="{{ path('admin_classifieds_topics', plugin_context) }}">{{ 'topics.title'|trans({}, 'classifieds', board.locale) }}</a>
+            {% if plugin.enabled %}
+                {% set publicBoard = placements|first %}
+                <a class="button button-secondary" href="{{ publicBoard ? publicBoard.url : path('cms89_classifieds_index') }}">{{ 'admin.open_board'|trans({}, 'classifieds', board.locale) }}</a>
+            {% endif %}
+            </div>
+        </header>
+        {% if not plugin.enabled %}<p class="notice" role="status">{{ 'admin.disabled'|trans({}, 'classifieds', board.locale) }}</p>{% endif %}
+
+        <div class="plugin-workspace-grid">
+            <section class="panel" aria-labelledby="classifieds-moderation">
+                <header class="plugin-panel-heading">
+                    <h2 id="classifieds-moderation">{{ 'admin.moderation'|trans({}, 'classifieds', board.locale) }}</h2>
+                    <span class="status-badge">{{ 'admin.pending_count'|trans({'%count%': pending}, 'classifieds', board.locale) }}</span>
+                </header>
+                <form class="classifieds-admin-search" action="{{ path('admin_classifieds') }}" method="get" role="search">
+                    {% for key, value in plugin_context.plugins|default({}) %}
+                        <input type="hidden" name="plugins[{{ key }}]" value="{{ value }}">
+                    {% endfor %}
+                    {% if selected != 'pending' %}<input type="hidden" name="status" value="{{ selected }}">{% endif %}
+                    <label class="sr-only" for="classifieds-moderation-search">{{ 'admin.search'|trans({}, 'classifieds', board.locale) }}</label>
+                    <input type="search" id="classifieds-moderation-search" name="classifiedsSearch" value="{{ query.classifiedsSearch }}" maxlength="100" placeholder="{{ 'admin.search'|trans({}, 'classifieds', board.locale) }}">
+                    <button class="button button-secondary" type="submit">{{ 'search.label'|trans({}, 'classifieds', board.locale) }}</button>
+                </form>
+                <nav class="plugin-filters classifieds-admin-status" aria-label="{{ 'admin.status_filter'|trans({}, 'classifieds', board.locale) }}">
+                    {% for filter in status_filters %}
+                        <a href="{{ filter.url }}"{% if selected == filter.id %} aria-current="page"{% endif %}>{{ (filter.id == 'all' ? 'admin.all' : 'status.' ~ filter.id)|trans({}, 'classifieds', board.locale) }} <small>{{ filter.count }}</small></a>
+                    {% endfor %}
+                </nav>
+                {% if listings %}
+                    <ul class="plugin-records classifieds-admin-list">
+                        {% for listing in listings %}
+                            {% set status = listing.expired(now) and (listing.status.value in ['pending','published']) ? 'expired' : listing.status.value %}
+                            <li>
+                                <div class="classifieds-admin-record">
+                                    <a class="plugin-record-title" href="{{ path('admin_classifieds_review', {id: listing.id}|merge(queue_context)) }}">{{ listing.title }}</a>
+                                    <div class="plugin-record-meta muted">
+                                        <span>{{ listing.topic ? listing.topic.label ~ ' · ' : '' }}{{ ('category.' ~ listing.category.value)|trans({}, 'classifieds', board.locale) }}</span>
+                                        <span>{{ listing.author }}</span>
+                                        <time datetime="{{ listing.submittedAt|date('c') }}">{{ listing.submittedAt|date(board.locale == 'fr' ? 'd/m/Y' : 'M j, Y', timezone) }}</time>
+                                    </div>
+                                </div>
+                                <span class="status-badge classifieds-status-{{ status }}">{{ ('status.' ~ status)|trans({}, 'classifieds', board.locale) }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="plugin-placeholder muted">{{ (query.classifiedsSearch ? 'admin.empty_search' : 'admin.empty')|trans({}, 'classifieds', board.locale) }}</p>
+                    {% if query.classifiedsSearch %}
+                        <a href="{{ path('admin_classifieds', queue_context|filter((value, key) => key != 'classifiedsSearch' and key != 'page')) }}">{{ 'search.reset'|trans({}, 'classifieds', board.locale) }}</a>
+                    {% endif %}
+                {% endif %}
+                {% if previous or next %}
+                    <nav class="plugin-actions classifieds-pagination" aria-label="{{ 'pagination.label'|trans({}, 'classifieds', board.locale) }}">
+                        {% if previous %}<a class="button button-secondary" rel="prev" href="{{ previous }}">{{ 'pagination.previous'|trans({}, 'classifieds', board.locale) }}</a>{% endif %}
+                        {% if next %}<a class="button button-secondary" rel="next" href="{{ next }}">{{ 'pagination.next'|trans({}, 'classifieds', board.locale) }}</a>{% endif %}
+                    </nav>
+                {% endif %}
+            </section>
+            <section class="panel" aria-labelledby="classifieds-settings">
+                <h2 id="classifieds-settings">{{ 'admin.settings'|trans({}, 'classifieds', board.locale) }}</h2>
+                {{ form_start(settings) }}
+                {{ form_widget(settings) }}
+                <button class="button" type="submit">{{ 'admin.save_settings'|trans({}, 'classifieds', board.locale) }}</button>
+                {{ form_end(settings) }}
+                <div class="classifieds-admin-feature">
+                    <a href="{{ path('admin_plugin_ai_settings', {pluginId: 'classifieds'}|merge(plugin_context)) }}">{{ 'admin.ai_settings'|trans({}, 'classifieds', board.locale) }}</a>
+                </div>
+                {% include 'admin/_plugin_placements.html.twig' with {placements, language: board.locale} only %}
+            </section>
+        </div>
+    </article>
+{% endblock %}
