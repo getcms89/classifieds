@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Infrastructure;
 
-use App\Admin\Contracts\AttentionItem;
-use App\Admin\Contracts\AttentionProvider;
 use Cms89\Classifieds\ClassifiedsPlugin;
 use Cms89\Classifieds\Domain\ListingRepository;
+use Cms89\Cms\Admin\Contracts\AttentionItem;
+use Cms89\Cms\Admin\Contracts\AttentionProvider;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 #[AutoconfigureTag('cms89.admin_attention')]

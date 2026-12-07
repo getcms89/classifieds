@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Application;
 
-use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\Domain\Category;
 use Cms89\Classifieds\Domain\Listing;
 use Cms89\Classifieds\Domain\ListingContent;
 use Cms89\Classifieds\Domain\ListingRepository;
 use Cms89\Classifieds\Domain\ListingStatus;
 use Cms89\Classifieds\Domain\Topic;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Validator\ValidatorInterface;

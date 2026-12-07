@@ -1,6 +1,6 @@
-{% extends 'public_base.html.twig' %}
-{% import '_icons.html.twig' as icons %}
-{% import '_seo.html.twig' as seo %}
+{% extends '@cms/public_base.html.twig' %}
+{% import '@cms/_icons.html.twig' as icons %}
+{% import '@cms/_seo.html.twig' as seo %}
 {% import '@Cms89Classifieds/details.html.twig' as details %}
 {% set breadcrumb_label = listing.title %}
 {% set catalogue_url = boardUrl|default(path('cms89_classifieds_index')) %}

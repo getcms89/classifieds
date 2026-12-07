@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\UI;
 
-use App\Content\Contracts\BlockPage;
-use App\Content\Contracts\BlockPages;
-use App\Content\Contracts\PagePresentation;
 use Cms89\Classifieds\ClassifiedsPlugin;
+use Cms89\Cms\Content\Contracts\BlockPage;
+use Cms89\Cms\Content\Contracts\BlockPages;
+use Cms89\Cms\Content\Contracts\PagePresentation;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final readonly class ClassifiedsPages

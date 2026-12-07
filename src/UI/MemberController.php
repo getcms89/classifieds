@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\UI;
 
-use App\Content\Contracts\BlockPage;
-use App\Identity\Contracts\CurrentIdentity;
-use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\Application\ListingWorkflow;
 use Cms89\Classifieds\Domain\Category;
 use Cms89\Classifieds\Domain\Listing;
@@ -17,6 +14,9 @@ use Cms89\Classifieds\Domain\ListingStatus;
 use Cms89\Classifieds\Domain\PhotoStorageUnavailable;
 use Cms89\Classifieds\Domain\Topic;
 use Cms89\Classifieds\Domain\TopicRepository;
+use Cms89\Cms\Content\Contracts\BlockPage;
+use Cms89\Cms\Identity\Contracts\CurrentIdentity;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\ClickableInterface;
@@ -57,7 +57,7 @@ final class MemberController extends AbstractController
         $mount = $this->pages->mount($pageSlug);
         $parameters = array_filter(['intent' => $query->intent, 'topic' => $query->topic, 'select' => $query->select ? '1' : null]);
         if (!$this->isGranted('ROLE_USER')) {
-            return $this->redirectToRoute('app_login', ['_target_path' => $this->submissionUrl('choose', $mount, $parameters)]);
+            return $this->redirectToRoute('cms89_login', ['_target_path' => $this->submissionUrl('choose', $mount, $parameters)]);
         }
 
         $topics = $this->topics->all(activeOnly: true);
@@ -88,7 +88,7 @@ final class MemberController extends AbstractController
         if (!$this->isGranted('ROLE_USER')) {
             $parameters = array_filter(['category' => $category->value, 'topic' => $query->topic]);
 
-            return $this->redirectToRoute('app_login', ['_target_path' => $this->submissionUrl('create', $mount, $parameters)], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('cms89_login', ['_target_path' => $this->submissionUrl('create', $mount, $parameters)], Response::HTTP_SEE_OTHER);
         }
 
         $topic = $this->activeTopic($query->topic);

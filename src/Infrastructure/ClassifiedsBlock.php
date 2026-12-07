@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Infrastructure;
 
-use App\Content\Contracts\DynamicBlockType;
-use App\Content\Contracts\EditorBlockProvider;
-use App\Plugins\Contracts\PluginContribution;
-use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\ClassifiedsPlugin;
+use Cms89\Cms\Content\Contracts\DynamicBlockType;
+use Cms89\Cms\Content\Contracts\EditorBlockProvider;
+use Cms89\Cms\Plugins\Contracts\PluginContribution;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 #[AutoconfigureTag('app.document_block_type')]

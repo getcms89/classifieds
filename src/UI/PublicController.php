@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\UI;
 
-use App\Content\Contracts\BlockPage;
-use App\Identity\Contracts\CurrentIdentity;
 use Cms89\Classifieds\Application\ContactRelay;
 use Cms89\Classifieds\Application\PhotoStorage;
 use Cms89\Classifieds\Domain\ListingRepository;
+use Cms89\Cms\Content\Contracts\BlockPage;
+use Cms89\Cms\Identity\Contracts\CurrentIdentity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\FormError;

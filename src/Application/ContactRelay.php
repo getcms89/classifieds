@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Application;
 
-use App\Identity\Contracts\ActiveAccounts;
 use Cms89\Classifieds\Domain\Listing;
+use Cms89\Cms\Identity\Contracts\ActiveAccounts;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\MailerInterface;

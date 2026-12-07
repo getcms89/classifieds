@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\UI;
 
-use App\Plugins\Contracts\PluginManager;
-use App\Site\Contracts\SiteIdentityProvider;
 use Cms89\Classifieds\ClassifiedsPlugin;
 use Cms89\Classifieds\Domain\ListingRepository;
 use Cms89\Classifieds\Domain\Topic;
 use Cms89\Classifieds\Domain\TopicRepository;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Site\Contracts\SiteIdentityProvider;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;

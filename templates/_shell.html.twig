@@ -1,4 +1,4 @@
-{% extends 'public_base.html.twig' %}
+{% extends '@cms/public_base.html.twig' %}
 
 {% set breadcrumb_label = heading %}
 {% if breadcrumb_parents is not defined and app.request.attributes.get('_route') not in ['cms89_classifieds_index', 'cms89_classifieds_mine', 'cms89_classifieds_edit'] %}
@@ -22,6 +22,6 @@
     {% set fallback %}<article class="reading classifieds-view">{{ head }}{{ content }}</article>{% endset %}
     {{ theme_render('page', {
         page: {title: heading, slug: board_screen ? '' : 'classifieds-action', showTitle: true, showDate: false, isHomepage: false, publishedAt: '', publishedDate: ''},
-        urls: {home: path('app_home')}
+        urls: {home: path('cms89_home')}
     }, {backLink: '', header: head, content: content}, fallback) }}
 {% endblock %}

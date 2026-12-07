@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds;
 
-use App\Plugins\Contracts\AiModerationSettings;
-use App\Plugins\Contracts\PluginDefinition;
-use App\Plugins\Contracts\PluginProvider;
-use App\Shared\Error\UserFacingError;
+use Cms89\Cms\Plugins\Contracts\AiModerationSettings;
+use Cms89\Cms\Plugins\Contracts\PluginDefinition;
+use Cms89\Cms\Plugins\Contracts\PluginProvider;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 #[AutoconfigureTag('cms89.plugin')]
@@ -21,7 +21,7 @@ final class ClassifiedsPlugin implements PluginProvider
         return new PluginDefinition(
             id: self::ID,
             name: 'Classifieds',
-            version: '2.0.0', apiVersion: 2,
+            version: '2.0.0', apiVersion: 3,
             description: 'Moderated listings with photos, expiry and private replies.',
             settingsRoute: 'admin_classifieds',
             stylesheets: ['bundles/cms89classifieds/classifieds.css'],

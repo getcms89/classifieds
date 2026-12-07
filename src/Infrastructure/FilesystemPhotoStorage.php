@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Infrastructure;
 
-use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\Application\PhotoStorage;
 use Cms89\Classifieds\Domain\PhotoStorageUnavailable;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;

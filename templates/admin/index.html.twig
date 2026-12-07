@@ -1,4 +1,4 @@
-{% extends 'admin/plugin_workspace.html.twig' %}
+{% extends '@cms/admin/plugin_workspace.html.twig' %}
 {% block title %}{{ 'admin.title'|trans({}, 'classifieds', board.locale) }} · CMS89{% endblock %}
 
 {% block body %}
@@ -73,7 +73,7 @@
                 <button class="button" type="submit">{{ 'admin.save_settings'|trans({}, 'classifieds', board.locale) }}</button>
                 {{ form_end(settings) }}
                 <p class="plugin-settings-link"><a class="button button-secondary" href="{{ path('admin_plugin_ai_settings', {pluginId: 'classifieds'}|merge(plugin_context)) }}">{{ 'admin.ai_settings'|trans({}, 'classifieds', board.locale) }}</a></p>
-                {% include 'admin/_plugin_placements.html.twig' with {setup, language: board.locale} only %}
+                {% include '@cms/admin/_plugin_placements.html.twig' with {setup, language: board.locale} only %}
             </section>
         </div>
     </article>

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Infrastructure;
 
-use App\Plugins\Contracts\AiModerationSubject;
-use App\Plugins\Contracts\AiModerationSubmission;
-use App\Plugins\Contracts\PluginManager;
 use Cms89\Classifieds\ClassifiedsPlugin;
 use Cms89\Classifieds\Domain\ListingRepository;
 use Cms89\Classifieds\Domain\ListingStatus;
+use Cms89\Cms\Plugins\Contracts\AiModerationSubject;
+use Cms89\Cms\Plugins\Contracts\AiModerationSubmission;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 #[AutoconfigureTag('app.ai_moderation_subject')]

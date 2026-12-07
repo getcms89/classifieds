@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\UI;
 
-use App\Plugins\Contracts\PluginListContext;
-use App\Plugins\Contracts\PluginManager;
-use App\Shared\Error\UserFacingError;
 use Cms89\Classifieds\ClassifiedsPlugin;
 use Cms89\Classifieds\Domain\Topic;
 use Cms89\Classifieds\Domain\TopicConflict;
 use Cms89\Classifieds\Domain\TopicField;
 use Cms89\Classifieds\Domain\TopicRepository;
+use Cms89\Cms\Plugins\Contracts\PluginListContext;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;

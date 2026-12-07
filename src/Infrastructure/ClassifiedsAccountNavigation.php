@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds\Infrastructure;
 
-use App\Identity\Contracts\MemberNavigationProvider;
-use App\Plugins\Contracts\PluginManager;
 use Cms89\Classifieds\ClassifiedsPlugin;
+use Cms89\Cms\Identity\Contracts\MemberNavigationProvider;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
