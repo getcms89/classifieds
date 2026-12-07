@@ -72,7 +72,7 @@
                 {{ form_widget(settings) }}
                 <button class="button" type="submit">{{ 'admin.save_settings'|trans({}, 'classifieds', board.locale) }}</button>
                 {{ form_end(settings) }}
-                <p class="plugin-settings-link"><a class="button button-secondary" href="{{ path('admin_plugin_ai_settings', {pluginId: 'classifieds'}|merge(plugin_context)) }}">{{ 'admin.ai_settings'|trans({}, 'classifieds', board.locale) }}</a></p>
+                <p class="plugin-settings-link"><a class="button button-secondary" href="{{ path('admin_ai_settings') }}">{{ 'admin.ai_settings'|trans({}, 'classifieds', board.locale) }}</a></p>
                 {% include '@cms/admin/_plugin_placements.html.twig' with {setup, language: board.locale} only %}
             </section>
         </div>
