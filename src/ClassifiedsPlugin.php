@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Cms89\Classifieds;
 
-use Cms89\Cms\Plugins\Contracts\AiModerationSettings;
+use Cms89\Cms\Ai\Contracts\AiUsageDefinition;
+use Cms89\Cms\Ai\Contracts\AiUsageProvider;
 use Cms89\Cms\Plugins\Contracts\PluginDefinition;
 use Cms89\Cms\Plugins\Contracts\PluginProvider;
 use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 #[AutoconfigureTag('cms89.plugin')]
-final class ClassifiedsPlugin implements PluginProvider
+#[AutoconfigureTag('app.plugin_ai_usage')]
+final class ClassifiedsPlugin implements PluginProvider, AiUsageProvider
 {
     public const string ID = 'classifieds';
     public const string LISTINGS_BLOCK = 'classifieds.listings';
@@ -28,9 +30,14 @@ final class ClassifiedsPlugin implements PluginProvider
         );
     }
 
+    public function aiUsage(): AiUsageDefinition
+    {
+        return new AiUsageDefinition(self::ID, 'Advice on pending submissions');
+    }
+
     public function normalizeSettings(array $settings): array
     {
-        $defaults = ['title' => 'Classifieds', 'intro' => '', 'lifetime' => 45, 'currency' => 'EUR', 'locale' => 'en'] + AiModerationSettings::DEFAULTS;
+        $defaults = ['title' => 'Classifieds', 'intro' => '', 'lifetime' => 45, 'currency' => 'EUR', 'locale' => 'en'];
         if ([] !== array_diff_key($settings, $defaults)) {
             throw new UserFacingError('Unknown classifieds setting.');
         }
@@ -46,7 +53,6 @@ final class ClassifiedsPlugin implements PluginProvider
             || !in_array($settings['locale'], ['en', 'fr'], true)) {
             throw new UserFacingError('Choose a supported currency and language.');
         }
-        AiModerationSettings::validate($settings);
         $settings['title'] = trim($settings['title']);
         $settings['intro'] = trim($settings['intro']);
 
