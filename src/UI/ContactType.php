@@ -8,6 +8,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -34,7 +35,11 @@ final class ContactType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setRequired('language');
-        $resolver->setDefaults(['translation_domain' => false]);
+        $resolver->setDefaults([
+            'translation_domain' => false, 'public_form' => 'classifieds_contact',
+            // The board has its own language, which may not be the site's: protections speak it too.
+            'public_form_language' => static fn (Options $options): string => $options['language'],
+        ]);
     }
 
     public function getBlockPrefix(): string

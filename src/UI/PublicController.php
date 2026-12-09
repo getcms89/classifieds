@@ -73,12 +73,6 @@ final class PublicController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        if ($request->isMethod('POST')) {
-            $limit = $limiter->create($request->getClientIp() ?? 'unknown')->consume();
-            if (!$limit->isAccepted()) {
-                throw new TooManyRequestsHttpException(max(1, $limit->getRetryAfter()->getTimestamp() - time()));
-            }
-        }
         $form = $this->createForm(ContactType::class, ['email' => $identity->email()], [
             'language' => $settings['locale'], 'csrf_token_id' => 'classifieds_contact_'.$id,
         ])->handleRequest($request);
@@ -86,6 +80,11 @@ final class PublicController extends AbstractController
         if ($form->isSubmitted()) {
             $status = Response::HTTP_UNPROCESSABLE_ENTITY;
             if ($form->isValid()) {
+                // Only replies about to be sent count: a refused security check or a typo does not use the quota.
+                $limit = $limiter->create($request->getClientIp() ?? 'unknown')->consume();
+                if (!$limit->isAccepted()) {
+                    throw new TooManyRequestsHttpException(max(1, $limit->getRetryAfter()->getTimestamp() - time()));
+                }
                 try {
                     $data = $form->getData();
                     $listing = $listings->findPublished($id, new \DateTimeImmutable()) ?? throw $this->createNotFoundException();
