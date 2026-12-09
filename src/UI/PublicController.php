@@ -8,6 +8,7 @@ use Cms89\Classifieds\Application\ContactRelay;
 use Cms89\Classifieds\Application\PhotoStorage;
 use Cms89\Classifieds\Domain\ListingRepository;
 use Cms89\Cms\Content\Contracts\BlockPage;
+use Cms89\Cms\Forms\Contracts\ClientNetwork;
 use Cms89\Cms\Identity\Contracts\CurrentIdentity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -81,7 +82,7 @@ final class PublicController extends AbstractController
             $status = Response::HTTP_UNPROCESSABLE_ENTITY;
             if ($form->isValid()) {
                 // Only replies about to be sent count: a refused security check or a typo does not use the quota.
-                $limit = $limiter->create($request->getClientIp() ?? 'unknown')->consume();
+                $limit = $limiter->create(ClientNetwork::of($request))->consume();
                 if (!$limit->isAccepted()) {
                     throw new TooManyRequestsHttpException(max(1, $limit->getRetryAfter()->getTimestamp() - time()));
                 }
